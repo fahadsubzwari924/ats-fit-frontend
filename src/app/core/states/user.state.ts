@@ -41,6 +41,8 @@ export class UserState {
   public readonly onboardingCompleted = computed(
     () => this._currentUser()?.onboardingCompleted ?? true
   );
+  /** Onboarding is open until the user leaves the Ready screen. */
+  public readonly onboardingStep = computed(() => this._currentUser()?.onboardingStep ?? 'done');
 
   constructor() {
     this.loadFromStorage();
@@ -73,7 +75,8 @@ export class UserState {
 
     const updated = new User({
       ...current,
-      onboardingCompleted: true
+      onboardingCompleted: true,
+      onboardingStep: 'done'
     });
 
     this._currentUser.set(updated);

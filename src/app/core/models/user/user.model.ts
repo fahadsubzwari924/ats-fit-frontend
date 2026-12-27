@@ -1,4 +1,5 @@
 import { SubscriptionType } from '@core/enums/subscription-type.enum';
+import type { OnboardingStep } from './onboarding-step.type';
 import { FeatureUsage } from './feature-usage.model';
 import { UploadedResume } from './uploaded-resumes.model';
 
@@ -19,6 +20,8 @@ export class User {
   createdAt: string;
   updatedAt: string;
   onboardingCompleted: boolean;
+  /** The onboarding screen to resume at; `done` once finished. */
+  onboardingStep: OnboardingStep;
   featureUsage: FeatureUsage[];
   uploadedResumes: UploadedResume[];
 
@@ -43,6 +46,9 @@ export class User {
     this.updatedAt = (u['updated_at'] ?? u['updatedAt'] ?? '') as string;
     this.onboardingCompleted =
       (u['onboarding_completed'] ?? u['onboardingCompleted'] ?? true) as boolean;
+    // Older payloads have no step: fall back to what `onboardingCompleted` says.
+    this.onboardingStep = (u['onboardingStep'] ?? u['onboarding_step'] ??
+      (this.onboardingCompleted ? 'done' : 'upload')) as OnboardingStep;
 
     const usageList = u['featureUsage'] ?? u['feature_usage'];
     this.featureUsage = Array.isArray(usageList)

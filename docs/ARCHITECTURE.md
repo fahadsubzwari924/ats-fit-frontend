@@ -29,9 +29,10 @@ Describe what the system does for users and the main runtime boundaries.
 
 | Decision | Why | Tradeoff |
 |----------|-----|----------|
-| Tairly design system lives in `src/scss/tairly/` (tokens + component CSS copied from `design-system/project`) and `src/app/shared/design-system/` (Angular icon, button, badge, field, password input and strength, alert, divider, context help, spinner); printed-page previews use `_paper.scss` | One source for colours, type and components; matches the React design-system markup class for class | CSS is a copy: change the design system first, then copy it here |
+| Tairly design system lives in `src/scss/tairly/` (tokens + component CSS copied from `design-system/project`) and `src/app/shared/design-system/` (Angular icon, button, badge, field, password input and strength, alert, divider, context help, spinner, stepper, progress steps, file dropzone); printed-page previews use `_paper.scss` | One source for colours, type and components; matches the React design-system markup class for class | CSS is a copy: change the design system first, then copy it here |
 | Signed-in pages render inside `root/layout` (sidebar, top bar, bottom nav on phones); only `<main>` scrolls | Same frame on every page; top-bar title comes from route `data.title` | Pages must not rely on window scroll |
 | Sign in, sign up and Google sign-in all finish through `AuthSessionService.start()` (save token and user, then beta invite → `returnUrl` → beta pending → Home) | One place for post-sign-in routing, so email and Google behave the same | Any new sign-in method must call it |
+| Onboarding follows the server's `onboardingStep` (upload → reading → review → numbers → ready → done); `onboardingGuard` keeps users on `/onboarding` until it is `done`, even though the server marks onboarding complete from `numbers` | Leaving halfway resumes on the same screen; Ready is not skipped | A failed `done` save is let through locally so nobody is trapped |
 
 ## Non-goals
 

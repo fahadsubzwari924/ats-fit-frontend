@@ -1,0 +1,91 @@
+@let page = paper();
+<article
+  class="tl-paper tl-paper--resume page"
+  data-theme="light"
+  aria-label="Your resume page"
+  aria-live="polite"
+  [attr.aria-busy]="mode() === 'reading' || null"
+>
+  @if (mode() === 'empty') {
+    <div class="empty">
+      <span class="empty__icon"><app-icon name="file-text" [size]="28" /></span>
+      <strong>Your resume appears here</strong>
+      <span class="tl-paper__muted">Add your PDF and this page fills in with your roles, bullets and skills.</span>
+    </div>
+  } @else if (page) {
+    <header>
+      <p class="name">{{ page.contact.name || 'Your name' }}</p>
+      @if (contactLine()) {
+        <p class="tl-paper__muted">{{ contactLine() }}</p>
+      }
+    </header>
+
+    @if (page.experience.length) {
+      <section>
+        <h2 class="section-label">Experience</h2>
+        @for (role of page.experience; track role.index) {
+          <div class="tl-paper__role role">
+            <strong>{{ role.position }}{{ role.company ? ' · ' + role.company : '' }}</strong>
+            <span class="tl-paper__muted">{{ dates(role.startDate, role.endDate) }}</span>
+          </div>
+          <ul class="bullets">
+            @for (bullet of role.bullets; track bullet.index) {
+              @let pin = pinNumber(bullet);
+              <li [class.bullet--asked]="mode() === 'numbers' && pin !== null">
+                @if (pin !== null) {
+                  <span
+                    class="tl-paper__pin"
+                    [class.tl-paper__pin--on]="mode() === 'numbers'"
+                    aria-hidden="true"
+                  >{{ pin }}</span>
+                } @else if (isImproved(bullet)) {
+                  <span class="tl-paper__pin tl-paper__pin--ok" aria-hidden="true"><app-icon name="check" [size]="12" /></span>
+                }
+
+                @if (isImproved(bullet)) {
+                  @if (bullet.enrichedText) {
+                    <span class="tl-paper__mark">{{ bullet.enrichedText }}</span>
+                  } @else {
+                    {{ bullet.text }} <span class="tl-paper__mark">{{ bullet.answerText }}</span>
+                  }
+                } @else {
+                  {{ bullet.text }}
+                  @if (mode() === 'numbers' && pin !== null) {
+                    @let typed = typedAnswer(bullet);
+                    @if (typed) {
+                      <span class="tl-paper__mark">{{ typed }}</span>
+                    } @else {
+                      <span class="placeholder">your answer</span>
+                    }
+                  }
+                }
+              </li>
+            }
+          </ul>
+        }
+      </section>
+    }
+
+    @if (page.skills.flat.length) {
+      <section>
+        <h2 class="section-label">Skills</h2>
+        <p>{{ page.skills.flat.join(' · ') }}</p>
+      </section>
+    }
+
+    @if (page.education.length) {
+      <section>
+        <h2 class="section-label">Education</h2>
+        @for (school of page.education; track $index) {
+          <p>{{ schoolLine(school) }}</p>
+        }
+      </section>
+    }
+  } @else {
+    <div class="skeleton" aria-label="Reading your resume">
+      @for (width of skeletonRows; track $index) {
+        <span class="skeleton__row" [style.width.%]="width"></span>
+      }
+    </div>
+  }
+</article>

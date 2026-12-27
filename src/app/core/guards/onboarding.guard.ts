@@ -16,12 +16,15 @@ export const onboardingGuard: CanActivateFn = () => {
 
   const isLoggedIn = userState.isLoggedIn();
   const onboardingCompleted = userState.onboardingCompleted();
+  // "Your numbers" and Ready come after onboarding counts as complete, but
+  // until the user leaves Ready they belong on the onboarding page.
+  const stillOnboarding = userState.onboardingStep() !== 'done';
 
   if (!isLoggedIn) {
     return true;
   }
 
-  if (!onboardingCompleted) {
+  if (!onboardingCompleted || stillOnboarding) {
     router.navigateByUrl(AppRoutes.ONBOARDING);
     return false;
   }
