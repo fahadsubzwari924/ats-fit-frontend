@@ -1,0 +1,5 @@
+// Keep page-level z-indexes inside <main>, so nothing a page stacks can cover
+// the top bar's menus.
+.tl-shell__main {
+  isolation: isolate;
+}

@@ -1,0 +1,35 @@
+<div class="tl-acct" #root>
+  <button
+    #trigger
+    type="button"
+    class="tl-acct__btn"
+    aria-haspopup="menu"
+    [attr.aria-expanded]="open()"
+    aria-controls="account-menu"
+    aria-label="Account menu"
+    (click)="toggle()"
+  >
+    <span class="tl-avatar-mini" aria-hidden="true">{{ initials() }}</span>
+    <app-icon name="chevron-down" [size]="14" />
+  </button>
+
+  @if (open()) {
+    <div class="tl-acct__menu" id="account-menu" role="menu" aria-label="Account">
+      <div class="tl-acct__head">
+        <span class="tl-acct__name">{{ user()?.fullName || 'Your account' }}</span>
+        @if (user()?.email; as email) {
+          <span class="tl-acct__email">{{ email }}</span>
+        }
+      </div>
+      <a class="tl-acct__item" role="menuitem" [routerLink]="billingRoute" (click)="close()">
+        <app-icon name="credit-card" />
+        Plan and billing
+      </a>
+      <div class="tl-acct__sep" role="separator"></div>
+      <button type="button" class="tl-acct__item tl-acct__item--danger" role="menuitem" (click)="signOut()">
+        <app-icon name="log-out" />
+        Sign out
+      </button>
+    </div>
+  }
+</div>

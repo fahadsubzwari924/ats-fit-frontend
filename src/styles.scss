@@ -12,22 +12,25 @@
 @use './scss/toast';
 @use './scss/resume-diff';
 @use './scss/auth-aurora';
+@use './scss/tairly/tokens';
+@use './scss/tairly/system';
 
 // ============================================================================
-// Tailwind v4 Theme — aligned with the React prototype (index.css)
+// Tailwind v4 Theme — mapped onto the Tairly design tokens
 // ============================================================================
 
 @theme {
   /* Surface & text */
-  --color-background: hsl(210 40% 98%);
-  --color-foreground: hsl(222 47% 11%);
+  --color-background: #FAF8F5;
+  --color-foreground: #1C1917;
   --color-card: hsl(0 0% 100%);
-  --color-card-foreground: hsl(222 47% 11%);
+  --color-card-foreground: #1C1917;
   --color-popover: hsl(0 0% 100%);
-  --color-popover-foreground: hsl(222 47% 11%);
+  --color-popover-foreground: #1C1917;
 
-  /* Primary — blue-600 (#2563EB) */
-  --color-primary: hsl(221 83% 53%);
+  /* Primary — Tairly persimmon. Values mirror scss/tairly/_tokens.scss (light theme)
+   * so screens not yet redesigned already use the new palette. */
+  --color-primary: #B8430F;
   --color-primary-foreground: hsl(0 0% 100%);
   /*
    * Semantic palette (mirrors :root --ats-*). Prefer these utilities over raw
@@ -36,11 +39,11 @@
    *   violet-* (secondary cards, cover letter) → accent-purple*
    *   emerald-* (success) → success*
    */
-  --color-primary-hover: hsl(226 71% 50%);
-  --color-primary-darkest: hsl(226 57% 21%);
-  --color-primary-soft: hsl(214 100% 97%);
-  --color-primary-muted: hsl(213 94% 93%);
-  --color-primary-soft-border: hsl(213 97% 87%);
+  --color-primary-hover: #9C3809;
+  --color-primary-darkest: #8A310A;
+  --color-primary-soft: #FDF5F0;
+  --color-primary-muted: #FBEBE1;
+  --color-primary-soft-border: #F3C9B0;
   --color-success: hsl(142 71% 45%);
   --color-success-strong: hsl(142 72% 29%);
   --color-success-soft: hsl(138 76% 97%);
@@ -52,43 +55,44 @@
   --color-accent-purple-strong: hsl(263 47% 40%);
 
   /* Secondary — slate-100 */
-  --color-secondary: hsl(214 32% 96%);
-  --color-secondary-foreground: hsl(222 47% 11%);
+  --color-secondary: #F3EFEA;
+  --color-secondary-foreground: #1C1917;
 
   /* Muted */
-  --color-muted: hsl(214 32% 96%);
-  --color-muted-foreground: hsl(215 20% 55%);
+  --color-muted: #F3EFEA;
+  --color-muted-foreground: #6B625A;
 
   /* Accent */
-  --color-accent: hsl(214 32% 96%);
-  --color-accent-foreground: hsl(222 47% 11%);
+  --color-accent: #F1ECE6;
+  --color-accent-foreground: #1C1917;
 
   /* Destructive */
-  --color-destructive: hsl(0 84% 60%);
+  --color-destructive: #B42318;
   --color-destructive-foreground: hsl(0 0% 100%);
 
   /* Border & input */
-  --color-border: hsl(214 32% 91%);
-  --color-input: hsl(214 32% 91%);
-  --color-ring: hsl(221 83% 53%);
+  --color-border: #E7E1DA;
+  --color-input: #E7E1DA;
+  --color-ring: #B8430F;
 
   /* Chart colors */
-  --color-chart-1: hsl(221 83% 53%);
+  --color-chart-1: #B8430F;
   --color-chart-2: hsl(262 83% 58%);
   --color-chart-3: hsl(142 76% 36%);
   --color-chart-4: hsl(38 92% 50%);
   --color-chart-5: hsl(0 84% 60%);
 
   /* Fonts */
-  --font-sans: 'Inter', system-ui, sans-serif;
-  --font-serif: Georgia, serif;
-  --font-mono: Menlo, monospace;
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-serif: "Newsreader", ui-serif, Georgia, serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
 
   /* Radius */
-  --radius-sm: 0.25rem;
-  --radius-md: 0.375rem;
-  --radius-lg: 0.5rem;
-  --radius-xl: 0.75rem;
+  --radius-xs: 4px;
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
 }
 
 // ============================================================================
@@ -109,7 +113,7 @@
   }
 
   body {
-    font-family: 'Inter', system-ui, sans-serif;
+    font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     background-color: var(--color-background);

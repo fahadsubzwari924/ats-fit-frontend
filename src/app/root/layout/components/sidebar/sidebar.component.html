@@ -1,0 +1,59 @@
+<aside class="tl-sidebar" [class.tl-sidebar--collapsed]="collapsed()">
+  <div class="tl-sidebar__brand">
+    <a class="tl-brand tl-focus" [routerLink]="homeRoute" aria-label="Tairly, home">
+      <span class="tl-brand__mark" aria-hidden="true">T</span>
+      @if (!collapsed()) {
+        <span class="tl-brand__name">Tairly</span>
+      }
+    </a>
+  </div>
+
+  <nav class="tl-sidebar__nav" aria-label="Primary">
+    <ul class="tl-sidebar__list">
+      @for (item of primaryItems; track item.id) {
+        <li>
+          <ng-container *ngTemplateOutlet="navItem; context: { $implicit: item }" />
+        </li>
+      }
+    </ul>
+    <ul class="tl-sidebar__list tl-sidebar__list--secondary">
+      @for (item of secondaryItems; track item.id) {
+        <li>
+          <ng-container *ngTemplateOutlet="navItem; context: { $implicit: item }" />
+        </li>
+      }
+    </ul>
+  </nav>
+
+  <div class="tl-sidebar__toggle">
+    <button
+      type="button"
+      class="tl-navitem tl-navitem--toggle"
+      [class.tl-navitem--collapsed]="collapsed()"
+      [attr.aria-expanded]="!collapsed()"
+      (click)="toggle()"
+    >
+      <span class="tl-navitem__icon"><app-icon name="panel-left" [size]="20" /></span>
+      <span class="tl-navitem__label">{{ collapsed() ? 'Expand sidebar' : 'Collapse sidebar' }}</span>
+      @if (collapsed()) {
+        <span class="tl-navitem__tip" aria-hidden="true">Expand sidebar</span>
+      }
+    </button>
+  </div>
+</aside>
+
+<ng-template #navItem let-item>
+  <a
+    class="tl-navitem"
+    [class.tl-navitem--collapsed]="collapsed()"
+    [routerLink]="item.route"
+    routerLinkActive="tl-navitem--active"
+    ariaCurrentWhenActive="page"
+  >
+    <span class="tl-navitem__icon"><app-icon [name]="item.icon" [size]="20" /></span>
+    <span class="tl-navitem__label">{{ item.label }}</span>
+    @if (collapsed()) {
+      <span class="tl-navitem__tip" aria-hidden="true">{{ item.label }}</span>
+    }
+  </a>
+</ng-template>
