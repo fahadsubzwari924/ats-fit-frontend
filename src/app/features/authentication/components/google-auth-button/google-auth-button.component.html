@@ -1,16 +1,18 @@
-<div class="google-auth-host" [attr.aria-busy]="isCompletingSignIn() ? true : null">
-  <div
-    id="google-signin-button"
-    [class.google-auth-host__button--dimmed]="isCompletingSignIn()"
-  ></div>
-  @if (isCompletingSignIn()) {
-    <div class="google-auth-status" role="status" aria-live="polite">
-      <span class="google-auth-bars" aria-hidden="true">
-        <span></span>
-        <span></span>
-        <span></span>
-      </span>
-      <span class="google-auth-status__text">Signing you in…</span>
-    </div>
+<div class="google" [attr.aria-busy]="completing() || null">
+  <div #slot class="google__slot" [class.google__slot--dimmed]="completing()"></div>
+
+  @if (completing()) {
+    <p class="google__status" role="status">
+      <app-spinner [size]="16" label="Signing you in" />
+      Signing you in…
+    </p>
+  }
+
+  @if (loadFailed()) {
+    <p class="google__status">Google sign-in didn't load. Check your connection or use your email.</p>
+  }
+
+  @if (error(); as message) {
+    <app-alert tone="danger" title="Google sign-in didn't work">{{ message }}</app-alert>
   }
 </div>

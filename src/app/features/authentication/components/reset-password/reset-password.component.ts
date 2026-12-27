@@ -1,148 +1,131 @@
-import { Component, inject, signal, OnInit, OnDestroy, DestroyRef } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { RouterLink, ActivatedRoute, Router } from '@angular/router';
-import {
-  AbstractControl,
-  FormBuilder,
-  FormGroup,
-  ReactiveFormsModule,
-  ValidationErrors,
-  Validators,
-} from '@angular/forms';
+import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, inject, OnInit, signal } from '@angular/core';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
+import { HttpErrorResponse } from '@angular/common/http';
+import { ActivatedRoute, RouterLink } from '@angular/router';
+import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { finalize } from 'rxjs';
-import { MatIconModule } from '@angular/material/icon';
-import { AuthService } from '@features/authentication/services/auth.service';
-import { InputFieldComponent } from '@shared/components/ui/input-field/input-field.component';
-import { ButtonComponent } from '@shared/components/ui/button/button.component';
-import { InlineAlertComponent } from '@shared/components/ui/inline-alert/inline-alert.component';
-import { Messages } from '@core/enums/messages.enum';
-import { InputType } from '@shared/components/ui/input-field/enum/input-type.enum';
 import { AppRoutes } from '@core/constants/app-routes.contant';
+import { AuthService } from '@features/authentication/services/auth.service';
+import {
+  AlertComponent,
+  ButtonDirective,
+  ContextHelpComponent,
+  FieldComponent,
+  IconComponent,
+  PASSWORD_MIN_LENGTH,
+  PasswordInputComponent,
+  PasswordStrengthComponent,
+  SpinnerComponent,
+} from '@shared/design-system';
+import { AuthSplitLayoutComponent } from '../auth-split-layout/auth-split-layout.component';
+import { AccountChangesCardComponent, ResetStage } from '../auth-showcase/account-changes-card.component';
+import { AUTH_FIELD_ERRORS, RESET_LINK } from '../../constants/auth-copy.constants';
+import { controlError, revealErrors } from '../../utils/control-error.util';
 
-type TokenState = 'checking' | 'valid' | 'invalid';
+/** The checking step can also fail on our side; that is not an expired link. */
+type ResetView = ResetStage | 'offline';
 
+/**
+ * Opened from the reset email. Checks the link first, then one new password
+ * (strength meter and show/hide instead of a confirm field). Works the same
+ * whether or not someone is signed in, and never redirects on a timer.
+ */
 @Component({
   selector: 'app-reset-password',
   standalone: true,
   imports: [
     RouterLink,
     ReactiveFormsModule,
-    MatIconModule,
-    InputFieldComponent,
-    ButtonComponent,
-    InlineAlertComponent,
+    AlertComponent,
+    ButtonDirective,
+    ContextHelpComponent,
+    FieldComponent,
+    IconComponent,
+    PasswordInputComponent,
+    PasswordStrengthComponent,
+    SpinnerComponent,
+    AuthSplitLayoutComponent,
+    AccountChangesCardComponent,
   ],
+  changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './reset-password.component.html',
-  styleUrl: './reset-password.component.scss',
+  styleUrl: '../../styles/auth-panel.scss',
 })
-export class ResetPasswordComponent implements OnInit, OnDestroy {
-  private authService = inject(AuthService);
-  private route = inject(ActivatedRoute);
-  private router = inject(Router);
-  private fb = inject(FormBuilder);
-  private destroyRef = inject(DestroyRef);
+export class ResetPasswordComponent implements OnInit {
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly route = inject(ActivatedRoute);
+  private readonly authService = inject(AuthService);
+  private readonly destroyRef = inject(DestroyRef);
 
-  public AppRoutes = AppRoutes;
-  public InputType = InputType;
-
-  public resetForm!: FormGroup;
-  public tokenState = signal<TokenState>('checking');
-  public emailHint = signal<string | null>(null);
-  public isSubmitting = signal(false);
-  public errorMessage = signal<string | null>(null);
-  public successMessage = signal<string | null>(null);
-  public passwordFieldType = signal<string>(InputType.PASSWORD);
-  public confirmPasswordFieldType = signal<string>(InputType.PASSWORD);
+  protected readonly routes = AppRoutes;
+  protected readonly resetLink = RESET_LINK;
+  protected readonly form = inject(NonNullableFormBuilder).group({
+    newPassword: ['', [Validators.required, Validators.minLength(PASSWORD_MIN_LENGTH)]],
+  });
+  protected readonly password = toSignal(this.form.controls.newPassword.valueChanges, { initialValue: '' });
+  protected readonly view = signal<ResetView>('checking');
+  protected readonly emailHint = signal('');
+  protected readonly saving = signal(false);
+  protected readonly saveFailed = signal(false);
 
   private token: string | null = null;
-  private _redirectTimer: ReturnType<typeof setTimeout> | null = null;
 
   ngOnInit(): void {
     this.token = this.route.snapshot.queryParamMap.get('token');
+    this.checkLink();
+  }
 
-    this.resetForm = this.fb.group(
-      {
-        newPassword: ['', [Validators.required, Validators.minLength(8)]],
-        confirmPassword: ['', [Validators.required]],
-      },
-      { validators: this.passwordsMatchValidator },
-    );
+  protected showcaseStage(): ResetStage {
+    const view = this.view();
+    return view === 'offline' ? 'checking' : view;
+  }
 
-    if (!this.token) {
-      this.tokenState.set('invalid');
-      return;
-    }
-
-    this.authService.validateResetToken(this.token).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
-      next: (result) => {
-        if (result.valid) {
-          this.tokenState.set('valid');
-          this.emailHint.set(result.emailHint ?? null);
-        } else {
-          this.tokenState.set('invalid');
-        }
-      },
-      error: () => this.tokenState.set('invalid'),
+  protected passwordError(): string | null {
+    return controlError(this.form.controls.newPassword, {
+      required: AUTH_FIELD_ERRORS.NEW_PASSWORD_REQUIRED,
+      minlength: AUTH_FIELD_ERRORS.NEW_PASSWORD_SHORT,
     });
   }
 
-  ngOnDestroy(): void {
-    if (this._redirectTimer !== null) {
-      clearTimeout(this._redirectTimer);
-    }
-  }
-
-  private passwordsMatchValidator(
-    group: AbstractControl,
-  ): ValidationErrors | null {
-    const pw = group.get('newPassword')?.value;
-    const confirm = group.get('confirmPassword')?.value;
-    if (!pw || !confirm) return null;
-    return pw === confirm ? null : { passwordsMismatch: true };
-  }
-
-  public togglePasswordVisibility(): void {
-    this.passwordFieldType.set(
-      this.passwordFieldType() === InputType.PASSWORD
-        ? InputType.TEXT
-        : InputType.PASSWORD,
-    );
-  }
-
-  public toggleConfirmPasswordVisibility(): void {
-    this.confirmPasswordFieldType.set(
-      this.confirmPasswordFieldType() === InputType.PASSWORD
-        ? InputType.TEXT
-        : InputType.PASSWORD,
-    );
-  }
-
-  public submit(): void {
-    if (this.isSubmitting() || this.resetForm.invalid || !this.token) {
-      this.resetForm.markAllAsTouched();
+  protected checkLink(): void {
+    if (!this.token) {
+      this.view.set('unusable');
       return;
     }
-
-    this.errorMessage.set(null);
-    this.isSubmitting.set(true);
-    this.resetForm.disable({ emitEvent: false });
-
+    this.view.set('checking');
     this.authService
-      .resetPassword(this.token, this.resetForm.value.newPassword as string)
-      .pipe(
-        finalize(() => {
-          this.isSubmitting.set(false);
-          this.resetForm.enable({ emitEvent: false });
-        }),
-      )
+      .validateResetToken(this.token)
+      .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
-        next: () => {
-          this.successMessage.set(Messages.RESET_PASSWORD_SUCCESS);
-          this._redirectTimer = setTimeout(() => this.router.navigateByUrl(AppRoutes.SIGNIN), 3000);
+        next: (result) => {
+          this.emailHint.set(result.emailHint ?? '');
+          this.view.set(result.valid ? 'form' : 'unusable');
         },
-        error: () => {
-          this.errorMessage.set(Messages.RESET_PASSWORD_FAILED);
-        },
+        error: (err: unknown) => this.view.set(this.isClientError(err) ? 'unusable' : 'offline'),
       });
+  }
+
+  protected save(): void {
+    if (this.saving() || !this.token) return;
+    if (this.form.invalid) {
+      revealErrors(this.form, this.host.nativeElement);
+      return;
+    }
+    this.saveFailed.set(false);
+    this.saving.set(true);
+    this.authService
+      .resetPassword(this.token, this.form.controls.newPassword.value)
+      .pipe(finalize(() => this.saving.set(false)))
+      .subscribe({
+        next: () => this.view.set('done'),
+        // A link that stopped working while the page was open is "unusable";
+        // anything else leaves the old password in place and lets them retry.
+        error: (err: unknown) => (this.isClientError(err) ? this.view.set('unusable') : this.saveFailed.set(true)),
+      });
+  }
+
+  /** 4xx means the server read the link and refused it; 0 or 5xx is on the way there. */
+  private isClientError(err: unknown): boolean {
+    return err instanceof HttpErrorResponse && err.status >= 400 && err.status < 500;
   }
 }

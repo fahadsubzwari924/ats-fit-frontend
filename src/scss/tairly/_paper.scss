@@ -1,0 +1,121 @@
+// The printed page: resume previews, example emails and account cards.
+// Always light (it is paper), in both themes. From the design-system canvases.
+
+.tl-paper {
+  background: var(--paper);
+  color: var(--on-paper);
+  width: 100%;
+  box-sizing: border-box;
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-lg);
+  font-size: 13px;
+  line-height: 20px;
+  position: relative;
+
+  p { margin: 0; }
+}
+
+.tl-paper--resume {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-6) var(--space-8) var(--space-6) var(--space-12);
+}
+
+.tl-paper__head {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-6) var(--space-10);
+  border-bottom: 1px solid var(--border);
+}
+
+.tl-paper__body {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-4);
+  padding: var(--space-8) var(--space-10) var(--space-10);
+}
+
+.tl-paper__muted { color: var(--on-paper-muted); }
+
+.tl-paper__role {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+// An AI-written phrase: tinted so it reads as "added from your answer".
+.tl-paper__mark {
+  background: var(--tint);
+  color: var(--on-tint);
+  border-radius: var(--radius-xs);
+  padding: 0 2px;
+  font-weight: 500;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+.tl-paper__pin {
+  position: absolute;
+  left: -32px;
+  top: 0;
+  width: 20px;
+  height: 20px;
+  border-radius: var(--radius-full);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 600;
+  box-sizing: border-box;
+  border: 1px solid var(--border-strong);
+  color: var(--on-paper-muted);
+}
+
+.tl-paper__pin--on { background: var(--primary); border-color: var(--primary); color: var(--on-primary); }
+.tl-paper__pin--ok { background: var(--success); border-color: var(--success); color: var(--on-solid); }
+
+// A pretend button inside an example email: looks like a button, does nothing.
+.tl-paper__fake-button {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--control-lg);
+  padding: 0 var(--space-5);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  color: var(--on-paper);
+  font-weight: 500;
+}
+
+.tl-paper__row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--space-4);
+  width: 100%;
+  padding: var(--space-3) 0;
+  border-top: 1px solid var(--border);
+
+  &:first-child { border-top: 0; }
+}
+
+// Label above a paper preview: what it is, and "Example" when it is not real.
+.tl-paper-caption {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--text-muted);
+}
+
+.tl-paper-caption__title {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-weight: 500;
+  color: var(--text);
+}
