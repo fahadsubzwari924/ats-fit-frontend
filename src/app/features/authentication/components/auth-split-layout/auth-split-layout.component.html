@@ -1,0 +1,21 @@
+<div class="auth">
+  <main class="auth__panel">
+    <div class="auth__panel-inner">
+      <a class="auth__brand auth__brand--phone" [href]="websiteHome" aria-label="Tairly website">
+        <img src="/brand/tairly-mark-persimmon.svg" alt="" width="32" height="32" />
+        <span class="auth__wordmark">Tairly</span>
+      </a>
+      <ng-content />
+    </div>
+  </main>
+
+  <aside class="auth__showcase" [attr.aria-label]="showcaseLabel()">
+    <a class="auth__brand auth__brand--wide" [href]="websiteHome" aria-label="Tairly website">
+      <img src="/brand/tairly-mark-persimmon.svg" alt="" width="32" height="32" />
+      <span class="auth__wordmark">Tairly</span>
+    </a>
+    <div class="auth__showcase-body">
+      <ng-content select="[authShowcase]" />
+    </div>
+  </aside>
+</div>

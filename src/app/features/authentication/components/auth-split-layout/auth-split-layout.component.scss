@@ -1,0 +1,86 @@
+:host {
+  display: block;
+  min-height: 100vh;
+  min-height: 100dvh;
+  background: var(--bg);
+  color: var(--text);
+}
+
+.auth {
+  min-height: inherit;
+  display: flex;
+  flex-direction: row-reverse;
+  flex-wrap: wrap;
+}
+
+.auth__panel {
+  flex: 1 1 420px;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: var(--space-12) var(--space-8);
+  background: var(--surface);
+  border-left: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.auth__panel-inner {
+  width: 100%;
+  max-width: 400px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+.auth__showcase {
+  flex: 999 1 560px;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: var(--space-10) var(--space-16);
+  background: var(--surface-sunken);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+.auth__brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  align-self: flex-start;
+  color: var(--text);
+  text-decoration: none;
+  border-radius: var(--radius-sm);
+
+  &:focus-visible { box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--focus-ring); }
+}
+
+.auth__brand--phone { display: none; }
+
+.auth__wordmark {
+  font-family: var(--font-serif);
+  font-size: 24px;
+  line-height: 28px;
+  font-weight: 500;
+}
+
+.auth__showcase-body {
+  flex: 1;
+  width: 100%;
+  max-width: 640px;
+  align-self: center;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--space-6);
+}
+
+// Phones: the form fills the screen, the example follows below it.
+@media (max-width: 1003px) {
+  .auth__panel { border-left: 0; border-bottom: 1px solid var(--border); padding: var(--space-8) var(--space-5); }
+  .auth__showcase { padding: var(--space-8) var(--space-5); }
+  .auth__brand--phone { display: inline-flex; }
+  .auth__brand--wide { display: none; }
+}
