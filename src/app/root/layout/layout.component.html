@@ -1,10 +1,22 @@
+<div class="tl-shell">
+  <a class="tl-skiplink" [href]="'#' + mainId" (click)="skipToContent($event)">Skip to content</a>
 
-<div class="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-primary-muted">
-  <app-beta-banner />
-  <app-header></app-header>
+  <div class="tl-shell__sidebar">
+    <app-sidebar />
+  </div>
 
-  <router-outlet></router-outlet>
+  <div class="tl-shell__body">
+    <div class="tl-shell__topbar">
+      <app-top-bar [title]="pageTitle()" />
+    </div>
 
-  <app-footer></app-footer>
+    <main class="tl-shell__main" [id]="mainId" tabindex="-1" #main>
+      <app-beta-banner />
+      <router-outlet />
+    </main>
 
+    <div class="tl-shell__bottomnav">
+      <app-bottom-nav />
+    </div>
+  </div>
 </div>

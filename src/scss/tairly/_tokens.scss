@@ -1,0 +1,135 @@
+// Tairly design tokens. Copied from design-system/project/tokens.css (generated from tokens.json).
+// Edit the design system first, then copy the change here.
+:root, [data-theme="light"] {
+  --bg: #FAF8F5;
+  --surface: #FFFFFF;
+  --surface-raised: #FFFFFF;
+  --surface-sunken: #F3EFEA;
+  --surface-hover: #F1ECE6;
+  --surface-selected: #EAE3DB;
+  --border: #E7E1DA;
+  --border-strong: #928679;
+  --text: #1C1917;
+  --text-muted: #6B625A;
+  --text-disabled: #A89F96;
+  --primary: #B8430F;
+  --primary-hover: #9C3809;
+  --on-primary: #FFFFFF;
+  --primary-text: #B8430F;
+  --tint: #FBEBE1;
+  --on-tint: #8A310A;
+  --success: #1F7A43;
+  --success-bg: #E7F5EC;
+  --warning: #8A5A00;
+  --warning-bg: #FDF1D3;
+  --danger: #B42318;
+  --danger-bg: #FDECEA;
+  --info: #2F5E8A;
+  --info-bg: #E8F0F7;
+  --on-solid: #FFFFFF;
+  --overlay: rgba(28, 25, 23, 0.48);
+  --focus-ring: #B8430F;
+  --paper: #FFFFFF;
+  --on-paper: #1C1917;
+  --on-paper-muted: #57534E;
+  --chart-1: #B8430F;
+  --chart-2: #6B625A;
+  --chart-3: #D6CEC5;
+  --shadow-sm: 0 1px 2px rgba(28, 25, 23, 0.06);
+  --shadow-md: 0 4px 12px -2px rgba(28, 25, 23, 0.10), 0 0 0 1px rgba(28, 25, 23, 0.04);
+  --shadow-lg: 0 16px 40px -8px rgba(28, 25, 23, 0.18), 0 0 0 1px rgba(28, 25, 23, 0.05);
+}
+[data-theme="dark"] {
+  --bg: #171412;
+  --surface: #1F1B18;
+  --surface-raised: #282320;
+  --surface-sunken: #131110;
+  --surface-hover: #2A2521;
+  --surface-selected: #332D28;
+  --border: #36302B;
+  --border-strong: #7A7067;
+  --text: #EDE7E1;
+  --text-muted: #A1978D;
+  --text-disabled: #5E5650;
+  --primary: #E8743F;
+  --primary-hover: #F08A55;
+  --on-primary: #1C1917;
+  --primary-text: #F08A55;
+  --tint: #2E1A12;
+  --on-tint: #F5B08C;
+  --success: #5FC48A;
+  --success-bg: #15261C;
+  --warning: #E8B04A;
+  --warning-bg: #2A2110;
+  --danger: #F2857A;
+  --danger-bg: #2C1715;
+  --info: #8DB8E0;
+  --info-bg: #16212B;
+  --on-solid: #171412;
+  --overlay: rgba(0, 0, 0, 0.6);
+  --focus-ring: #F08A55;
+  --paper: #FFFFFF;
+  --on-paper: #1C1917;
+  --on-paper-muted: #57534E;
+  --chart-1: #E8743F;
+  --chart-2: #A1978D;
+  --chart-3: #4A423B;
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --shadow-md: 0 4px 12px -2px rgba(0, 0, 0, 0.5), 0 0 0 1px #36302B;
+  --shadow-lg: 0 16px 40px -8px rgba(0, 0, 0, 0.6), 0 0 0 1px #36302B;
+}
+:root {
+  --space-0-5: 2px;
+  --space-1: 4px;
+  --space-1-5: 6px;
+  --space-2-5: 10px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-16: 64px;
+  --space-20: 80px;
+  --radius-xs: 4px;
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+  --radius-full: 9999px;
+  --control-sm: 28px;
+  --control-md: 36px;
+  --control-lg: 44px;
+  --sidebar-width: 240px;
+  --sidebar-collapsed: 56px;
+  --content-max: 1200px;
+  --reading-max: 68ch;
+  --dur-instant: 100ms;
+  --dur-fast: 150ms;
+  --dur-base: 200ms;
+  --dur-slow: 300ms;
+  --dur-reveal: 500ms;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --z-sticky: 10;
+  --z-drawer: 40;
+  --z-dialog: 50;
+  --z-toast: 60;
+  --z-tooltip: 70;
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-serif: "Newsreader", ui-serif, Georgia, serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+}
+.display { font-family: var(--font-serif); font-size: 48px; line-height: 52px; font-weight: 500; letter-spacing: -0.02em; }
+.score-hero { font-family: var(--font-serif); font-size: 36px; line-height: 42px; font-weight: 500; letter-spacing: -0.02em; }
+.page-title { font-family: var(--font-serif); font-size: 28px; line-height: 34px; font-weight: 500; letter-spacing: -0.01em; }
+.section-title { font-family: var(--font-sans); font-size: 22px; line-height: 28px; font-weight: 600; letter-spacing: -0.01em; }
+.card-title { font-family: var(--font-sans); font-size: 18px; line-height: 26px; font-weight: 600; }
+.body-lg { font-family: var(--font-sans); font-size: 16px; line-height: 24px; font-weight: 400; }
+.body { font-family: var(--font-sans); font-size: 14px; line-height: 22px; font-weight: 400; }
+.body-strong { font-family: var(--font-sans); font-size: 14px; line-height: 22px; font-weight: 600; }
+.small { font-family: var(--font-sans); font-size: 13px; line-height: 20px; font-weight: 400; }
+.caption { font-family: var(--font-sans); font-size: 12px; line-height: 16px; font-weight: 500; }
+.mono { font-family: var(--font-mono); font-size: 13px; line-height: 20px; font-weight: 400; }

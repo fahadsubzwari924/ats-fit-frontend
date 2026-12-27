@@ -29,7 +29,8 @@ Describe what the system does for users and the main runtime boundaries.
 
 | Decision | Why | Tradeoff |
 |----------|-----|----------|
-| _TBD_ | _TBD_ | _TBD_ |
+| Tairly design system lives in `src/scss/tairly/` (tokens + component CSS copied from `design-system/project`) and `src/app/shared/design-system/` (Angular icon, button, badge) | One source for colours, type and components; matches the React design-system markup class for class | CSS is a copy: change the design system first, then copy it here |
+| Signed-in pages render inside `root/layout` (sidebar, top bar, bottom nav on phones); only `<main>` scrolls | Same frame on every page; top-bar title comes from route `data.title` | Pages must not rely on window scroll |
 
 ## Non-goals
 

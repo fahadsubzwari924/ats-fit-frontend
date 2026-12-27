@@ -16,17 +16,20 @@ export const routes: Routes = [
     children: [
       {
         path: 'dashboard',
+        data: { title: 'Home' },
         canActivate: [authGuard],
         loadComponent: () => import('@features/dashboard/dashboard.component').then(m => m.DashboardComponent)
       },
       {
         path: 'applications',
+        data: { title: 'Applications' },
         canActivate: [applicationsAccessGuard],
         loadComponent: () =>
           import('@features/applications/applications-page.component').then(m => m.ApplicationsPageComponent),
       },
       {
         path: 'billing',
+        data: { title: 'Plan and billing' },
         canActivate: [authGuard],
         loadComponent: () => import('@features/billing/billing.component').then(m => m.BillingComponent)
       }
