@@ -1,19 +1,86 @@
-@if (step() === 'submitted') {
-  <app-onboarding-submitted-screen
-    [fileName]="uploadedFileName()"
-    [fileSizeKb]="uploadedFileSizeKb()"
-    (goToDashboard)="onGoToDashboard()"
-  />
-} @else {
-  <div class="onboarding-layout">
-    <app-onboarding-left-panel />
-    <main class="onboarding-layout__right">
-      <app-onboarding-upload-panel
-        [isUploading]="isUploading()"
-        [uploadingFileName]="uploadedFileName()"
-        [uploadingFileSizeKb]="uploadedFileSizeKb()"
-        (fileSelected)="onFileSelected($event)"
-      />
+<div class="onboarding">
+  <header class="topbar">
+    <span class="brand">
+      <img src="/brand/tairly-mark-persimmon.svg" alt="" width="32" height="32" />
+      <span class="brand__word">Tairly</span>
+    </span>
+    <div class="topbar__steps">
+      <app-stepper [steps]="setupSteps()" label="Setup progress" [compact]="true" />
+    </div>
+    <p class="topbar__phone-step" aria-hidden="true">{{ phoneStep() }}</p>
+    <span class="topbar__note">{{ timeNote() }}</span>
+  </header>
+
+  <div class="body">
+    <aside class="panel" aria-live="polite">
+      @switch (view()) {
+        @case ('loading') {
+          <div class="panel__center">
+            <app-spinner [size]="24" label="Loading your setup" />
+          </div>
+        }
+        @case ('unavailable') {
+          <app-alert tone="danger" title="We couldn't load your setup">
+            Check your connection and try again. Nothing you did is lost.
+          </app-alert>
+          <button appButton variant="primary" size="lg" block type="button" (click)="load()">Try again</button>
+        }
+        @case ('upload') {
+          <app-upload-panel
+            [status]="uploadStatus()"
+            [file]="uploadFile()"
+            [error]="uploadError()"
+            (fileChosen)="onFileChosen($event)"
+          />
+        }
+        @case ('reading') {
+          <app-reading-panel
+            [reading]="resume()"
+            [slow]="readingSlow()"
+            [busy]="busy()"
+            (retry)="retryRead()"
+            (changeFile)="changeFile()"
+            (checkAgain)="startReading()"
+          />
+        }
+        @case ('review') {
+          @if (readResume(); as page) {
+            <app-review-panel
+              [resume]="page"
+              [busy]="busy()"
+              (confirm)="confirmResume()"
+              (changeFile)="changeFile()"
+            />
+          }
+        }
+        @case ('numbers') {
+          <app-numbers-panel
+            [questions]="questions()"
+            [total]="openQuestionTotal()"
+            [answers]="answers()"
+            [busy]="busy()"
+            [error]="saveError()"
+            (answerChange)="onAnswer($event)"
+            (save)="saveAnswers()"
+            (skip)="goToReady()"
+          />
+        }
+        @case ('ready') {
+          @if (readResume(); as page) {
+            <app-ready-panel [resume]="page" [busy]="busy()" (goHome)="finish()" />
+          } @else {
+            <button appButton variant="primary" size="lg" block type="button" (click)="finish()">Go to Home</button>
+          }
+        }
+      }
+    </aside>
+
+    <main class="stage">
+      <div class="stage__caption">
+        <span class="stage__title"><app-icon name="file-text" [size]="16" />{{ caption().title }}</span>
+        <span>{{ caption().note }}</span>
+      </div>
+      <app-resume-paper [resume]="resume()" [mode]="paperMode()" [focus]="focus()" [answers]="answers()" />
     </main>
   </div>
-}
+</div>

@@ -1,35 +1,142 @@
-// The onboarding container must fill the viewport on its own (no LayoutComponent).
 :host {
   display: block;
   min-height: 100vh;
+  min-height: 100dvh;
+  background: var(--bg);
+  color: var(--text);
 }
 
-.onboarding-layout {
+.onboarding {
+  min-height: inherit;
   display: flex;
-  min-height: 100vh;
-
-  &__right {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    background: #fff;
-    overflow-y: auto;
-    min-height: 100vh;
-  }
+  flex-direction: column;
 }
 
-// ── Mobile / tablet stack ───────────────────────────────────────────────────
-// Below lg the two panels stack vertically: branded hero on top, upload below.
-// `min-height` is released so the page scrolls naturally instead of creating
-// nested scroll containers.
-@media (max-width: 1023px) {
-  .onboarding-layout {
-    flex-direction: column;
-    min-height: auto;
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-6);
+  padding: var(--space-3) var(--space-8);
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+}
 
-    &__right {
-      min-height: auto;
-      overflow-y: visible;
-    }
-  }
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.brand__word {
+  font-family: var(--font-serif);
+  font-size: 24px;
+  line-height: 28px;
+  font-weight: 500;
+}
+
+.topbar__steps {
+  flex: 0 1 760px;
+  min-width: 0;
+  overflow-x: auto;
+}
+
+.topbar__phone-step {
+  display: none;
+  margin: 0;
+  font-size: 13px;
+  line-height: 20px;
+  font-weight: 500;
+}
+
+.topbar__note {
+  flex: none;
+  min-width: 96px;
+  text-align: right;
+  font-size: 12px;
+  line-height: 18px;
+  color: var(--text-muted);
+}
+
+// Panel first in the DOM (phones and screen readers get the task first);
+// on wide screens the paper sits on the left.
+.body {
+  flex: 1;
+  display: flex;
+  flex-direction: row-reverse;
+  flex-wrap: wrap;
+}
+
+.stage {
+  flex: 999 1 560px;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: var(--space-6) var(--space-12) var(--space-10);
+  background: var(--surface-sunken);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.stage__caption {
+  width: 100%;
+  max-width: 640px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  flex-wrap: wrap;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--text-muted);
+}
+
+.stage__title {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-weight: 500;
+  color: var(--text);
+}
+
+.panel {
+  flex: 1 1 420px;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: var(--space-8);
+  background: var(--surface);
+  border-left: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+.panel__center {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 240px;
+}
+
+@media (max-width: 1023px) {
+  .topbar { flex-wrap: wrap; padding: var(--space-3) var(--space-5); gap: var(--space-3); }
+  .topbar__steps { order: 3; flex-basis: 100%; }
+  .topbar__phone-step {
+  display: none;
+  margin: 0;
+  font-size: 13px;
+  line-height: 20px;
+  font-weight: 500;
+}
+
+.topbar__note { min-width: 0; }
+  .panel { border-left: 0; border-bottom: 1px solid var(--border); padding: var(--space-6) var(--space-5); }
+  .stage { padding: var(--space-6) var(--space-5) var(--space-8); }
+}
+
+@media (max-width: 639px) {
+  .topbar__steps { display: none; }
+  .topbar__phone-step { display: block; }
 }

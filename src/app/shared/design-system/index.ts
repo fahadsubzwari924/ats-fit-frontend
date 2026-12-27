@@ -14,3 +14,7 @@ export { AlertComponent, type AlertTone } from './alert/alert.component';
 export { DividerComponent } from './divider/divider.component';
 export { SpinnerComponent } from './spinner/spinner.component';
 export { ContextHelpComponent } from './context-help/context-help.component';
+export { StepperComponent, type StepperStep, type StepperStatus } from './stepper/stepper.component';
+export { ProgressStepsComponent, type ProgressStep, type ProgressStepStatus } from './progress-steps/progress-steps.component';
+export { FileDropzoneComponent, type FileDropzoneStatus } from './file-dropzone/file-dropzone.component';
+export { formatFileSize } from './file-dropzone/file-size.util';

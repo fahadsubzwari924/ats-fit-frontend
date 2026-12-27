@@ -41,11 +41,16 @@ export const API_ROUTES = {
     FEATURE_USAGE: 'users/feature-usage',
     RESUME_PROFILE_STATUS: 'users/resume-profile-status',
     ONBOARDING_COMPLETE: 'users/onboarding/complete',
+    ONBOARDING_STEP: 'users/onboarding',
+    ONBOARDING_RESUME: 'users/onboarding/resume',
+    ACTIVE_RESUME: 'users/resume',
+    RETRY_RESUME_READ: (extractId: string) => `users/processed-resumes/${extractId}/retry`,
   },
   PROFILE: {
     QUESTIONS: 'resume-tailoring/profile-questions',
     ANSWER: 'resume-tailoring/profile-questions/answer',
     COMPLETE: 'resume-tailoring/profile-questions/complete',
+    ANSWERS: 'resume-tailoring/profile-questions/answers',
   },
   SUBSCRIPTIONS: {
     PLANS: 'subscriptions/plans',

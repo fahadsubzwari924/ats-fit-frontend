@@ -60,7 +60,7 @@ export const routes: Routes = [
   },
   {
     path: 'reset-password',
-    canActivate: [publicGuard],
+    // No publicGuard: a reset link must open even when someone is signed in.
     loadComponent: () =>
       import('@features/authentication/components/reset-password/reset-password.component').then(
         (m) => m.ResetPasswordComponent,
