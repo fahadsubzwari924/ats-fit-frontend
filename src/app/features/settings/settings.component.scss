@@ -1,0 +1,20 @@
+:host { display: block; }
+p, h1, h2 { margin: 0; }
+.sp { display: flex; flex-direction: column; gap: var(--space-5); max-width: 1240px; margin: 0 auto; width: 100%; padding: var(--space-6) var(--space-8) var(--space-8); box-sizing: border-box; }
+.sp__header { display: flex; flex-direction: column; gap: var(--space-1-5); }
+.sp__title { font-family: var(--font-serif); font-size: 30px; line-height: 38px; font-weight: 500; }
+.sp__sub, .sp__muted { color: var(--text-muted); }
+.sp__small { font-size: 13px; line-height: 20px; }
+.sp__h2 { font-size: 17px; line-height: 24px; font-weight: 600; }
+.sp__panel { outline: none; &:focus-visible { box-shadow: 0 0 0 2px var(--focus-ring); border-radius: var(--radius-sm); } }
+.sp__activation { display: flex; flex-direction: column; gap: var(--space-3); padding: var(--space-5); border-color: var(--primary); box-shadow: var(--shadow-md); }
+.sp__activation--done { border-color: var(--success); }
+.sp__activation-head { display: flex; align-items: flex-start; gap: var(--space-3); }
+.sp__icon { color: var(--text-muted); display: inline-flex; }
+.sp__icon--ok { color: var(--success); }
+.sp__actions { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+app-alert ::ng-deep button { margin-top: var(--space-2); }
+@media (max-width: 640px) {
+  .sp { padding: var(--space-4); }
+  .sp__title { font-size: 26px; line-height: 32px; }
+}

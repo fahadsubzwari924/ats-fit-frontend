@@ -1,0 +1,114 @@
+@let h = heading();
+<div class="sp">
+  <header class="sp__header">
+    <h1 class="sp__title">{{ h.title }}</h1>
+    @if (h.sub) {
+      <p class="sp__sub">{{ h.sub }}</p>
+    }
+  </header>
+
+  @if (store.overviewError(); as message) {
+    <app-alert tone="danger" title="We couldn’t load your plan">
+      {{ message }}
+      <button appButton variant="secondary" size="sm" type="button" (click)="store.load()">Try again</button>
+    </app-alert>
+  }
+
+  @switch (store.activation()) {
+    @case ('waiting') {
+      <section class="tl-card sp__activation" role="status">
+        <div class="sp__activation-head">
+          <app-spinner [size]="24" label="Turning on Pro" />
+          <div>
+            <h2 class="sp__h2">Turning on Pro</h2>
+            <p class="sp__muted">Usually a few seconds. You don't need to refresh.</p>
+          </div>
+        </div>
+        <p class="sp__muted sp__small">
+          <app-icon name="check-circle" [size]="16" /> You're back from checkout. It can take up to a minute, then this month's
+          usage starts again from 0. You can leave this page. Pro turns on either way.
+        </p>
+      </section>
+    }
+    @case ('slow') {
+      <section class="tl-card sp__activation" role="status">
+        <div class="sp__activation-head">
+          <span class="sp__icon"><app-icon name="clock" [size]="24" /></span>
+          <div>
+            <h2 class="sp__h2">Your payment went through</h2>
+            <p class="sp__muted">Pro is taking longer than usual to turn on. There's no need to pay again.</p>
+          </div>
+        </div>
+        <p class="sp__muted sp__small">Check again in a minute. If it's still not on, contact us. We answer in 1–2 business days.</p>
+        <div class="sp__actions">
+          <button appButton variant="primary" type="button" (click)="checkAgain()"><app-icon name="refresh-cw" [size]="16" /> Check again</button>
+          <a appButton variant="ghost" [href]="contactUrl" target="_blank" rel="noopener"><app-icon name="mail" [size]="16" /> Contact us</a>
+        </div>
+      </section>
+    }
+    @case ('done') {
+      @if (store.overview(); as o) {
+        <section class="tl-card sp__activation sp__activation--done" role="status">
+          <div class="sp__activation-head">
+            <span class="sp__icon sp__icon--ok"><app-icon name="check-circle" [size]="24" /></span>
+            <div>
+              <h2 class="sp__h2">Pro is on</h2>
+              <p class="sp__muted">
+                @if (o.lastPayment) {
+                  You paid {{ o.lastPayment.amount | currency: (o.currency || 'USD') }} on {{ longDate(o.lastPayment.date) }}.
+                }
+                @if (o.renewsOn) {
+                  Pro renews on {{ longDate(o.renewsOn) }}.
+                }
+              </p>
+            </div>
+          </div>
+          <p class="sp__small">
+            New for you: {{ limits.pro.resumes }} tailored resumes, {{ limits.pro.letters }} cover letters and
+            {{ limits.pro.fitChecks }} fit checks a month, replacing your resume {{ limits.pro.replacements }}, and all your history.
+          </p>
+          <div class="sp__actions">
+            <a appButton variant="primary" routerLink="/jobs/new">Tailor a resume</a>
+            <button appButton variant="ghost" type="button" (click)="store.dismissActivation()">Done</button>
+          </div>
+        </section>
+      }
+    }
+  }
+
+  @if (failed(); as f) {
+    <app-alert tone="danger" title="Payment didn’t go through">
+      We couldn't take {{ f.amount }} on {{ f.date }}. Check your card, or use another one, to keep Pro.
+      <button appButton variant="secondary" size="sm" type="button" [loading]="store.openingPortal()" (click)="store.openPortal()">
+        Manage payment and receipts <app-icon name="external-link" [size]="16" />
+      </button>
+    </app-alert>
+  }
+
+  <div role="tablist" aria-label="Settings sections" class="tl-tabs tl-tabs--underline tl-tabs--md">
+    @for (t of tabs; track t.id; let i = $index) {
+      <button
+        type="button"
+        role="tab"
+        class="tl-tab"
+        [class.tl-tab--selected]="tab() === t.id"
+        [id]="'st-tab-' + t.id"
+        aria-controls="st-panel"
+        [attr.aria-selected]="tab() === t.id"
+        [tabindex]="tab() === t.id ? 0 : -1"
+        (click)="tab.set(t.id)"
+        (keydown)="onTabKey($event, i)"
+      >
+        <app-icon [name]="t.icon" [size]="16" /> {{ t.label }}
+      </button>
+    }
+  </div>
+
+  <div role="tabpanel" id="st-panel" [attr.aria-labelledby]="'st-tab-' + tab()" tabindex="0" class="sp__panel">
+    @switch (tab()) {
+      @case ('payments') { <app-payments-tab /> }
+      @case ('account') { <app-account-tab /> }
+      @default { <app-plan-tab /> }
+    }
+  </div>
+</div>

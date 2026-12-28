@@ -1,0 +1,165 @@
+@let o = ov();
+<div class="st-grid">
+  <section class="st-section" aria-labelledby="st-credits">
+    <div class="st-section__head">
+      <h2 id="st-credits" class="st-h2">
+        Credits this month
+        <app-context-help term="Credits">
+          Your monthly allowance. Each tailored resume, cover letter and fit check uses one. Everyone gets a fresh set on the
+          1st of the month. Unused ones don't carry over.
+        </app-context-help>
+      </h2>
+      @if (resets()) {
+        <span class="st-muted st-small st-inline"><app-icon name="calendar" [size]="16" /> Resets {{ resets() }}</span>
+      }
+    </div>
+
+    <div class="tl-card st-credits">
+      @for (c of credits(); track c.feature) {
+        <div class="st-credit">
+          <div class="st-credit__head">
+            <span class="st-inline">
+              {{ c.label }}
+              <app-context-help [term]="c.term">{{ c.help }}</app-context-help>
+            </span>
+            <span class="st-small">
+              <b class="tl-num" [class.st-warn]="c.left === 0">{{ c.left === 0 ? 'None left' : c.left + ' left' }}</b>
+              <span class="st-muted tl-num"> · {{ c.used }} of {{ c.limit }} used</span>
+            </span>
+          </div>
+          <div class="tl-meter tl-meter--sm" [class.tl-meter--warning]="c.left === 0">
+            <div
+              class="tl-meter__track"
+              role="meter"
+              [attr.aria-label]="c.label"
+              aria-valuemin="0"
+              [attr.aria-valuemax]="c.limit"
+              [attr.aria-valuenow]="c.used"
+              [attr.aria-valuetext]="c.used + ' of ' + c.limit + ' used'"
+            >
+              <div class="tl-meter__fill" [style.width.%]="(c.used / c.limit) * 100"></div>
+            </div>
+          </div>
+        </div>
+      } @empty {
+        <p class="st-muted">Your credits show here once we've loaded your account.</p>
+      }
+    </div>
+
+    @if (proDate()) {
+      <p class="st-small st-muted st-dates">
+        <app-icon name="calendar" [size]="16" />
+        <span>Credits reset on {{ resets() }} · {{ proDate() }}</span>
+        <app-context-help term="Two different dates">
+          Credits reset on the 1st of each month, for everyone. Pro renews on the day it started. You're only charged on
+          that day.
+        </app-context-help>
+      </p>
+    }
+  </section>
+
+  <aside class="tl-card st-plan" aria-labelledby="st-plan">
+    <h2 id="st-plan" class="st-h2">Your plan</h2>
+
+    @if (!o) {
+      <p class="st-muted">Loading your plan…</p>
+    } @else if (store.isFree()) {
+      <dl class="tl-dl tl-dl--horizontal tl-dl--divided st-dl">
+        <div class="tl-dl__row"><dt class="tl-dl__term">Price</dt><dd class="tl-dl__desc">$0. Free never charges you.</dd></div>
+        <div class="tl-dl__row"><dt class="tl-dl__term">History</dt><dd class="tl-dl__desc">{{ limits.free.history }}</dd></div>
+        <div class="tl-dl__row">
+          <dt class="tl-dl__term">Only in Pro</dt>
+          <dd class="tl-dl__desc">
+            {{ limits.pro.resumes }} tailored resumes and {{ limits.pro.letters }} cover letters a month · Replacing your resume
+            {{ limits.pro.replacements }} · All your history
+          </dd>
+        </div>
+      </dl>
+      @if (o.canStartCheckout) {
+        <div class="st-offer">
+          <p class="st-strong">{{ outOfResumes() ? 'Need more resumes this month?' : 'Want more each month?' }}</p>
+          <p class="st-small st-muted">
+            Pro gives you {{ limits.pro.resumes }} tailored resumes a month, and this month's usage starts again from 0.
+          </p>
+          <a appButton variant="primary" routerLink="/settings/upgrade">See Pro</a>
+          @if (outOfResumes() && resets()) {
+            <p class="st-small st-muted">
+              Can it wait? You get {{ limits.free.resumes }} more resumes on {{ resets() }}, still free. For a few jobs a month,
+              Free may be all you need.
+            </p>
+          }
+        </div>
+      } @else if (o.canStartAgainOn) {
+        <p class="st-small st-muted">You can start Pro again on {{ longDate(o.canStartAgainOn) }}.</p>
+      }
+    } @else if (store.isUnpaidPro()) {
+      <dl class="tl-dl tl-dl--horizontal tl-dl--divided st-dl">
+        <div class="tl-dl__row">
+          <dt class="tl-dl__term">Price</dt>
+          <dd class="tl-dl__desc">$0. {{ o.planSource === 'beta' ? 'Pro is free during the beta.' : 'We added Pro to your account.' }}</dd>
+        </div>
+        @if (o.planSource === 'beta' && o.betaEndsOn) {
+          <div class="tl-dl__row">
+            <dt class="tl-dl__term">Ends</dt>
+            <dd class="tl-dl__desc">{{ longDate(o.betaEndsOn) }}. After that you're on Free unless you start Pro.</dd>
+          </div>
+        }
+        <div class="tl-dl__row"><dt class="tl-dl__term">History</dt><dd class="tl-dl__desc">{{ limits.pro.history }}</dd></div>
+      </dl>
+      @if (o.planSource === 'beta' && o.canStartCheckout) {
+        <a appButton variant="secondary" routerLink="/settings/upgrade">See Pro prices</a>
+      }
+    } @else {
+      <dl class="tl-dl tl-dl--horizontal tl-dl--divided st-dl">
+        <div class="tl-dl__row">
+          <dt class="tl-dl__term">Price</dt>
+          <dd class="tl-dl__desc st-inline">
+            {{ price() }}
+            <app-context-help term="Monthly or yearly" align="end">
+              You can't switch while Pro is on. To change, cancel, then start the other one when this period ends.
+            </app-context-help>
+          </dd>
+        </div>
+        @if (o.startedAt) {
+          <div class="tl-dl__row"><dt class="tl-dl__term">Started</dt><dd class="tl-dl__desc">{{ longDate(o.startedAt) }}</dd></div>
+        }
+        @if (o.status === 'scheduled_cancel' && o.endsOn) {
+          <div class="tl-dl__row">
+            <dt class="tl-dl__term">Ends</dt>
+            <dd class="tl-dl__desc st-inline">
+              {{ longDate(o.endsOn) }}
+              <app-context-help term="What happens when Pro ends" align="end">
+                You move to Free: {{ limits.free.resumes }} tailored resumes, {{ limits.free.letters }} cover letter and
+                {{ limits.free.fitChecks }} fit checks a month. History older than 30 days is hidden. Your applications and
+                your current resume stay.
+              </app-context-help>
+            </dd>
+          </div>
+        }
+        @if (lastPayment(); as p) {
+          <div class="tl-dl__row">
+            <dt class="tl-dl__term">Last payment</dt>
+            <dd class="tl-dl__desc">
+              {{ p.amount }}<br /><span class="st-muted st-small">{{ p.date }}</span><br />
+              <button type="button" class="st-link" (click)="store.tab.set('payments')">See payments</button>
+            </dd>
+          </div>
+        }
+        <div class="tl-dl__row">
+          <dt class="tl-dl__term">Also in Pro</dt>
+          <dd class="tl-dl__desc">Replacing your resume {{ limits.pro.replacements }}<br />All your history</dd>
+        </div>
+      </dl>
+      <div class="st-actions">
+        @if (o.status !== 'past_due') {
+          <button appButton variant="secondary" type="button" [loading]="store.openingPortal()" (click)="store.openPortal()">
+            Manage payment and receipts <app-icon name="external-link" [size]="16" />
+          </button>
+        }
+        @if (o.status === 'active' || o.status === 'past_due') {
+          <a appButton variant="ghost" routerLink="/settings/cancel">Cancel Pro</a>
+        }
+      </div>
+    }
+  </aside>
+</div>

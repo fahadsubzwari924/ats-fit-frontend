@@ -33,7 +33,7 @@ export class AccountMenuComponent {
   private readonly root = viewChild.required<ElementRef<HTMLElement>>('root');
   private readonly trigger = viewChild.required<ElementRef<HTMLButtonElement>>('trigger');
 
-  protected readonly billingRoute = AppRoutes.BILLING;
+  protected readonly settingsRoute = AppRoutes.SETTINGS;
   protected readonly user = this.userState.currentUser;
   protected readonly initials = computed(() => initialsFrom(this.user()?.fullName));
   protected readonly open = signal(false);

@@ -29,7 +29,7 @@ const LOW_PERCENT_USED = 80;
       <a
         class="tl-credits-inline tl-focus"
         [class.tl-credits-inline--low]="isLow()"
-        [routerLink]="billingRoute"
+        [routerLink]="settingsRoute"
         [attr.aria-label]="ariaLabel()"
         [title]="'Resets ' + (q.resetDate | date: 'MMM d')"
       >
@@ -53,7 +53,7 @@ export class CreditsInlineComponent {
   private readonly quotaState = inject(QuotaState);
   private readonly userState = inject(UserState);
 
-  protected readonly billingRoute = AppRoutes.BILLING;
+  protected readonly settingsRoute = AppRoutes.SETTINGS;
   protected readonly isPro = this.userState.isPremiumUser;
   protected readonly quota = this.quotaState.quotaFor(FeatureType.RESUME_GENERATION);
 

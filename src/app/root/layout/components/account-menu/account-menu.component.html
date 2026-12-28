@@ -21,9 +21,9 @@
           <span class="tl-acct__email">{{ email }}</span>
         }
       </div>
-      <a class="tl-acct__item" role="menuitem" [routerLink]="billingRoute" (click)="close()">
-        <app-icon name="credit-card" />
-        Plan and billing
+      <a class="tl-acct__item" role="menuitem" [routerLink]="settingsRoute" (click)="close()">
+        <app-icon name="settings" />
+        Settings
       </a>
       <div class="tl-acct__sep" role="separator"></div>
       <button type="button" class="tl-acct__item tl-acct__item--danger" role="menuitem" (click)="signOut()">

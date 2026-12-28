@@ -25,7 +25,7 @@ export class BetaBannerComponent {
   readonly daysRemaining = this.betaState.daysRemaining;
   readonly isUrgent = computed(() => (this.daysRemaining() ?? 99) <= 3);
 
-  readonly billingRoute = AppRoutes.BILLING;
+  readonly upgradeRoute = AppRoutes.UPGRADE;
 
   dismiss(): void {
     this.dismissed.set(true);
