@@ -1,5 +1,4 @@
 import { Routes } from '@angular/router';
-import { applicationsAccessGuard } from '@core/guards/applications-access.guard';
 import { authGuard } from '@core/guards/auth.guard';
 import { betaRedemptionGuard } from '@core/guards/beta-redemption.guard';
 import { onboardingGuard } from '@core/guards/onboarding.guard';
@@ -18,15 +17,25 @@ export const routes: Routes = [
         path: 'dashboard',
         data: { title: 'Home' },
         canActivate: [authGuard],
-        loadComponent: () => import('@features/dashboard/dashboard.component').then(m => m.DashboardComponent)
+        loadComponent: () => import('@features/home/home.component').then((m) => m.HomeComponent),
       },
       {
-        path: 'applications',
-        data: { title: 'Applications' },
-        canActivate: [applicationsAccessGuard],
-        loadComponent: () =>
-          import('@features/applications/applications-page.component').then(m => m.ApplicationsPageComponent),
+        path: 'jobs',
+        data: { title: 'Jobs' },
+        loadComponent: () => import('@features/jobs/pages/jobs-list/jobs-list.component').then((m) => m.JobsListComponent),
       },
+      {
+        path: 'jobs/new',
+        data: { title: 'Add a job' },
+        loadComponent: () => import('@features/jobs/pages/add-job/add-job.component').then((m) => m.AddJobComponent),
+      },
+      {
+        path: 'jobs/:id',
+        data: { title: 'Job' },
+        loadComponent: () => import('@features/jobs/pages/job/job-page.component').then((m) => m.JobPageComponent),
+      },
+      // Jobs and applications are one list now.
+      { path: 'applications', redirectTo: 'jobs' },
       {
         path: 'billing',
         data: { title: 'Plan and billing' },

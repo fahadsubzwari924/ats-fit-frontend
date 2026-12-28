@@ -2,13 +2,12 @@ import { AppRoutes } from '@core/constants/app-routes.contant';
 import { AppNavItem } from './app-nav-item.interface';
 
 /**
- * Signed-in destinations. The design system's final set is Home, Jobs,
- * Applications, My resume and Settings; Jobs and My resume join when their
- * pages ship, and billing becomes a Settings tab.
+ * Signed-in destinations. Jobs and applications are one list. My resume joins
+ * when its page ships, and billing becomes a Settings tab.
  */
 export const APP_PRIMARY_NAV: readonly AppNavItem[] = [
   { id: 'home', label: 'Home', icon: 'home', route: AppRoutes.DASHBOARD },
-  { id: 'applications', label: 'Applications', icon: 'kanban', route: AppRoutes.APPLICATIONS },
+  { id: 'jobs', label: 'Jobs', icon: 'briefcase', route: AppRoutes.JOBS },
 ];
 
 export const APP_SECONDARY_NAV: readonly AppNavItem[] = [

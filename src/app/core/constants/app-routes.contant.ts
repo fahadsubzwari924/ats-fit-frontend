@@ -3,7 +3,8 @@ export class AppRoutes {
   static readonly SIGNIN = '/signin';
   static readonly SIGNUP = '/signup';
   static readonly DASHBOARD = '/dashboard';
-  static readonly APPLICATIONS = '/applications';
+  static readonly JOBS = '/jobs';
+  static readonly NEW_JOB = '/jobs/new';
   static readonly ONBOARDING = '/onboarding';
   static readonly BILLING = '/billing';
   static readonly BETA_REDEEM = '/beta/redeem';

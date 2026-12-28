@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, inject, signal, viewChild } from '@angular/core';
+import { ToasterComponent } from '@shared/design-system';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRouteSnapshot, NavigationEnd, Router, RouterOutlet } from '@angular/router';
 import { filter } from 'rxjs';
@@ -17,7 +18,7 @@ const MAIN_ID = 'main-content';
 @Component({
   selector: 'app-layout',
   standalone: true,
-  imports: [RouterOutlet, BetaBannerComponent, SidebarComponent, TopBarComponent, BottomNavComponent],
+  imports: [RouterOutlet, BetaBannerComponent, SidebarComponent, TopBarComponent, BottomNavComponent, ToasterComponent],
   templateUrl: './layout.component.html',
   styleUrl: './layout.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

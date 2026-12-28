@@ -1,0 +1,125 @@
+@switch (state()) {
+  @case ('loading') {
+    <div class="tab__center"><app-spinner [size]="24" label="Loading the cover letter" /></div>
+  }
+  @case ('none') {
+    <section class="tl-card tab__card">
+      <div class="tl-empty tl-empty--md">
+        <span class="tl-empty__tile tl-empty__tile--primary" aria-hidden="true"><app-icon name="mail" [size]="24" /></span>
+        @if (store.generationId()) {
+          <h2 class="tl-empty__title">Write a cover letter for this job</h2>
+          <p class="tl-empty__desc">Written from your tailored resume, so every number in it is one you gave us. About 30 seconds.</p>
+          <div class="tl-empty__actions">
+            <button appButton variant="primary" type="button" [loading]="busy()" [disabled]="outOfLetters()" (click)="write()">
+              <app-icon name="pencil" [size]="16" />Write cover letter
+            </button>
+          </div>
+          <p class="tl-empty__foot">{{ outOfLetters() ? 'You’ve used this month’s cover letters.' : quotaLine() }}</p>
+        } @else {
+          <h2 class="tl-empty__title">Tailor your resume first</h2>
+          <p class="tl-empty__desc">The letter is written from your tailored resume, so it can only use what’s true.</p>
+          <div class="tl-empty__actions">
+            <button appButton variant="primary" type="button" (click)="store.tab.set('overview')">Go to Overview</button>
+          </div>
+        }
+      </div>
+    </section>
+  }
+  @case ('writing') {
+    <section class="tl-card tab__card lt__writing" aria-busy="true">
+      <app-spinner [size]="24" label="Writing your letter" />
+      <div>
+        <h2 class="tab__h2">Writing your letter</h2>
+        <p class="tab__muted">From your tailored resume. About 30 seconds. You can leave this page.</p>
+      </div>
+    </section>
+  }
+  @case ('failed') {
+    <section class="tl-card tab__card">
+      <div class="tl-empty tl-empty--md" role="alert">
+        <span class="tl-empty__tile tl-empty__tile--danger" aria-hidden="true"><app-icon name="alert-circle" [size]="24" /></span>
+        <h2 class="tl-empty__title">We couldn’t write the letter</h2>
+        <p class="tl-empty__desc">Nothing was charged. Try again.</p>
+        <div class="tl-empty__actions">
+          <button appButton variant="primary" type="button" [loading]="busy()" (click)="write()"><app-icon name="refresh-cw" [size]="16" />Try again</button>
+        </div>
+      </div>
+    </section>
+  }
+  @case ('ready') {
+    @let l = letter()!;
+    <div class="tab--split">
+      <section class="lt__wrap" aria-label="Your cover letter">
+        @if (editing() && draft(); as d) {
+          <form class="tl-paper lt__paper lt__paper--edit" data-theme="light" (ngSubmit)="save()">
+            <label class="tl-sr-only" for="lt-greeting">Greeting</label>
+            <div class="tl-input tl-input--sm"><input class="tl-input__control" id="lt-greeting" [ngModel]="d.greeting" name="greeting" (ngModelChange)="setField('greeting', $event)" /></div>
+            <label class="tl-sr-only" for="lt-opening">Opening paragraph</label>
+            <div class="tl-textarea tl-textarea--sm"><textarea class="tl-textarea__control" id="lt-opening" rows="4" name="opening" [ngModel]="d.opening" (ngModelChange)="setField('opening', $event)"></textarea></div>
+            @for (paragraph of d.body; track $index) {
+              <label class="tl-sr-only" [for]="'lt-body-' + $index">Paragraph {{ $index + 2 }}</label>
+              <div class="tl-textarea tl-textarea--sm"><textarea class="tl-textarea__control" [id]="'lt-body-' + $index" rows="5" [name]="'body' + $index" [ngModel]="paragraph" (ngModelChange)="setBody($index, $event)"></textarea></div>
+            }
+            <label class="tl-sr-only" for="lt-closing">Closing paragraph</label>
+            <div class="tl-textarea tl-textarea--sm"><textarea class="tl-textarea__control" id="lt-closing" rows="3" name="closing" [ngModel]="d.closing" (ngModelChange)="setField('closing', $event)"></textarea></div>
+            <label class="tl-sr-only" for="lt-signoff">Sign-off</label>
+            <div class="tl-input tl-input--sm"><input class="tl-input__control" id="lt-signoff" name="signoff" [ngModel]="d.signoff" (ngModelChange)="setField('signoff', $event)" /></div>
+            <label class="tl-sr-only" for="lt-name">Your name</label>
+            <div class="tl-input tl-input--sm"><input class="tl-input__control" id="lt-name" name="name" [ngModel]="d.candidateName" (ngModelChange)="setField('candidateName', $event)" /></div>
+            <div class="lt__editbar">
+              <button appButton variant="ghost" size="sm" type="button" (click)="editing.set(false)">Cancel</button>
+              <button appButton variant="primary" size="sm" type="submit" [loading]="busy()">Save letter</button>
+            </div>
+          </form>
+        } @else {
+          <article class="tl-paper lt__paper" data-theme="light">
+            <p>{{ l.coverLetter.greeting }}</p>
+            <p>{{ l.coverLetter.opening }}</p>
+            @for (paragraph of l.coverLetter.body; track $index) {
+              <p>{{ paragraph }}</p>
+            }
+            <p>{{ l.coverLetter.closing }}</p>
+            <p class="lt__sign">{{ l.coverLetter.signoff }}<br />{{ l.coverLetter.candidateName }}</p>
+          </article>
+        }
+      </section>
+
+      <aside class="tl-card tab__card tab__side">
+        <div>
+          <h2 class="tab__h2">Your letter is ready</h2>
+          <p class="tab__muted tab__small">{{ l.metadata.wordCount }} words{{ l.isEdited ? ' · edited by you' : '' }}</p>
+        </div>
+        <button appButton variant="primary" block type="button" [loading]="downloading()" (click)="download()"><app-icon name="download" [size]="16" />Download letter</button>
+        <div class="tab__actions">
+          <button appButton size="sm" type="button" (click)="copy()"><app-icon name="copy" [size]="14" />Copy text</button>
+          @if (!editing()) {
+            <button appButton size="sm" type="button" (click)="startEdit()"><app-icon name="pencil" [size]="14" />Edit letter</button>
+          }
+        </div>
+
+        <div class="lt__check">
+          <p class="tab__label">Numbers check</p>
+          @if (unverified().length) {
+            <p class="lt__warn"><app-icon name="alert-triangle" [size]="14" />Not in your resume: {{ unverified().join(', ') }}. Check these are true.</p>
+          } @else if (verified().length) {
+            <p class="lt__ok"><app-icon name="check-circle" [size]="14" />{{ verified().length }} {{ verified().length === 1 ? 'number' : 'numbers' }}, all from your resume.</p>
+          } @else {
+            <p class="tab__muted tab__small">No numbers in this letter.</p>
+          }
+        </div>
+        @if (l.checks.keywordsNotMentioned.length) {
+          <div class="lt__check">
+            <p class="tab__label">Not mentioned</p>
+            <div class="lt__chips">
+              @for (k of l.checks.keywordsNotMentioned; track k) {
+                <span class="tl-kw tl-kw--missing tl-kw--sm"><app-icon name="circle-dashed" [size]="12" [strokeWidth]="2" class="tl-kw__icon" /><span class="tl-kw__text">{{ k }}</span></span>
+              }
+            </div>
+            <p class="tab__muted tab__small">From the job post. Add one yourself only if it’s true.</p>
+          </div>
+        }
+        <app-trust-badge size="sm" />
+      </aside>
+    </div>
+  }
+}

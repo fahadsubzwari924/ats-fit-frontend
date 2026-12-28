@@ -1,0 +1,132 @@
+@if (store.loadError() === 'not_found') {
+  <div class="jp">
+    <div class="tl-empty tl-empty--md tl-empty--bordered">
+      <span class="tl-empty__tile tl-empty__tile--info" aria-hidden="true"><app-icon name="search" [size]="24" /></span>
+      <h1 class="tl-empty__title">We couldn’t find this job</h1>
+      <p class="tl-empty__desc">It may have been removed, or the link is wrong.</p>
+      <div class="tl-empty__actions"><a appButton variant="primary" [routerLink]="jobsRoute">Back to your jobs</a></div>
+    </div>
+  </div>
+} @else if (store.loadError() === 'failed') {
+  <div class="jp"><p class="jp__muted" role="alert">We couldn’t load this job. Refresh the page to try again.</p></div>
+} @else if (!job()) {
+  <div class="jp jp__loading"><app-spinner [size]="24" label="Loading the job" /></div>
+} @else {
+  @let j = job()!;
+  <div class="jp">
+    <header class="tl-jobheader">
+      <a class="tl-jobheader__back tl-focus" [routerLink]="jobsRoute"><app-icon name="arrow-left" [size]="14" />Jobs</a>
+      <div class="tl-jobheader__main">
+        <app-company-avatar [name]="j.companyName" size="lg" />
+        <div class="tl-jobheader__titles">
+          <h1 class="tl-jobheader__title">{{ j.jobPosition || 'Untitled job' }}</h1>
+          <p class="tl-jobheader__meta">
+            @for (item of meta(); track $index) {
+              @if (!$first) {
+                <span aria-hidden="true" class="tl-jobheader__dot">·</span>
+              }
+              <span>{{ item }}</span>
+            }
+            @if (j.jobUrl) {
+              <span aria-hidden="true" class="tl-jobheader__dot">·</span>
+              <a [href]="j.jobUrl" target="_blank" rel="noopener noreferrer" class="tl-jobheader__source tl-focus">
+                Job post<app-icon name="external-link" [size]="12" /><span class="tl-sr-only"> (opens in a new tab)</span>
+              </a>
+            }
+            <span aria-hidden="true" class="tl-jobheader__dot">·</span>
+            <span>Added {{ added() }}</span>
+            @if (j.archivedAt) {
+              <span aria-hidden="true" class="tl-jobheader__dot">·</span>
+              <span class="tl-badge tl-badge--neutral">Archived</span>
+            }
+          </p>
+        </div>
+        <div class="tl-jobheader__aside">
+          @if (match(); as m) {
+            <div class="tl-jobheader__score">
+              <app-score-ring [value]="m.after" [previous]="m.before" size="sm" [showLabel]="false" />
+              <span class="tl-jobheader__scoretext">
+                <span class="tl-jobheader__scorelabel">Match score</span>
+                <span class="tl-jobheader__band" [class]="'tl-jobheader__band tl-jtone--' + (band()!.key === 'low' ? 'danger' : band()!.key === 'fair' ? 'warning' : band()!.key === 'good' ? 'primary' : 'success')">
+                  {{ m.before !== null ? m.before + ' → ' + m.after : band()!.label }}
+                </span>
+              </span>
+            </div>
+          }
+          <app-status-pill [status]="j.status" [showStage]="true" [interactive]="true" align="end" (statusChange)="changeStatus($event)" />
+          <div class="tl-jobheader__actions">
+            <button
+              appButton
+              variant="primary"
+              type="button"
+              [loading]="store.starting() || store.downloading()"
+              [disabled]="store.isTailoring() && !store.generationId()"
+              (click)="primary()"
+            >
+              @if (store.generationId()) {
+                <app-icon name="download" [size]="16" />Download PDF
+              } @else if (store.isTailoring()) {
+                Tailoring…
+              } @else {
+                <app-icon name="wand" [size]="16" />Tailor resume
+              }
+            </button>
+            <app-menu label="More actions" [items]="menu()" align="end" [minWidth]="220" (picked)="onMenu($event)">
+              <button appMenuTrigger type="button" class="tl-iconbtn tl-btn--secondary tl-iconbtn--md" aria-label="More actions">
+                <app-icon name="more-horizontal" [size]="16" />
+              </button>
+            </app-menu>
+          </div>
+        </div>
+      </div>
+
+      <div role="tablist" aria-label="Job sections" class="tl-jobheader__tabs">
+        @for (t of tabs(); track t.id; let i = $index) {
+          <button
+            type="button"
+            role="tab"
+            [id]="'job-tab-' + t.id"
+            aria-controls="job-panel"
+            [attr.aria-selected]="tab() === t.id"
+            [tabindex]="tab() === t.id ? 0 : -1"
+            class="tl-jobheader__tab"
+            [class.tl-jobheader__tab--active]="tab() === t.id"
+            (click)="selectTab(t.id)"
+            (keydown)="onTabKey($event, i)"
+          >
+            {{ t.label }}
+            @if (t.count) {
+              <span class="tl-jobheader__tabcount tl-num">{{ t.count }}</span>
+            }
+          </button>
+        }
+      </div>
+    </header>
+
+    <div role="tabpanel" id="job-panel" [attr.aria-labelledby]="'job-tab-' + tab()" tabindex="0" class="jp__panel">
+      @switch (tab()) {
+        @case ('overview') { <app-job-overview-tab /> }
+        @case ('resume') { <app-job-resume-tab /> }
+        @case ('letter') { <app-job-letter-tab /> }
+        @case ('application') { <app-job-application-tab /> }
+        @case ('notes') { <app-job-notes-tab /> }
+      }
+    </div>
+  </div>
+}
+
+@if (store.lowFit(); as warning) {
+  <app-dialog
+    title="This job is a stretch"
+    [description]="'Your fit is ' + (warning.jobs.length ? warning.jobs[0].relevance.score : '') + '. Tailoring can reword what you have, but it won’t add skills you don’t have.'"
+    size="sm"
+    role="alertdialog"
+    (closed)="store.lowFit.set(null)"
+  >
+    <p class="jp__muted">It still uses 1 credit. You can keep the job saved and tailor later.</p>
+    <div dialogFooter style="display: contents">
+      <button appButton variant="secondary" type="button" data-autofocus (click)="store.lowFit.set(null)">Not now</button>
+      <button appButton variant="primary" type="button" [loading]="store.starting()" (click)="store.tailor(true)">Tailor anyway</button>
+    </div>
+  </app-dialog>
+}

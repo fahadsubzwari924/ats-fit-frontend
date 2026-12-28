@@ -1,0 +1,218 @@
+<div class="jl">
+  <header class="jl__head">
+    <div>
+      <h1 class="jl__title">Your jobs</h1>
+      @if (stats(); as s) {
+        <p class="jl__muted">
+          {{ total() }} {{ total() === 1 ? 'job' : 'jobs' }}
+          @if (s.needsYouCount) {
+            · {{ s.needsYouCount }} {{ s.needsYouCount === 1 ? 'needs' : 'need' }} you
+          }
+          · jobs you tailor are added here as Saved
+        </p>
+      }
+    </div>
+    <div class="jl__actions">
+      <button appButton type="button" (click)="trackOpen.set(true)"><app-icon name="plus" [size]="16" />Track a job</button>
+      <a appButton variant="primary" [routerLink]="newJobRoute"><app-icon name="file-text" [size]="16" />Add a job</a>
+    </div>
+  </header>
+
+  @if (isEmpty()) {
+    <section class="tl-card jl__empty">
+      <div class="tl-empty tl-empty--md">
+        <span class="tl-empty__tile tl-empty__tile--primary" aria-hidden="true"><app-icon name="briefcase" [size]="24" /></span>
+        <h2 class="tl-empty__title">Track your first job</h2>
+        <p class="tl-empty__desc">
+          Paste a job and it lands here as Saved, with its fit and your tailored resume. Applied somewhere else? Add that job yourself.
+        </p>
+        <div class="tl-empty__actions">
+          <a appButton variant="primary" [routerLink]="newJobRoute"><app-icon name="file-text" [size]="16" />Add a job</a>
+          <button appButton type="button" (click)="trackOpen.set(true)">Track a job you already applied to</button>
+        </div>
+      </div>
+      <div class="jl__stages">
+        <p class="jl__stageshead">How a job moves: 5 stages</p>
+        <ol class="jl__stagelist">
+          @for (stage of stages; track stage.id) {
+            <li>
+              <span [class]="'tl-status tl-status--sm tl-status--' + stage.tone"><app-icon [name]="stage.icon" [size]="12" />{{ stage.label }}</span>
+              <span class="jl__muted jl__small">{{ stage.hint }}</span>
+            </li>
+          }
+        </ol>
+        <p class="jl__muted jl__small">Reminders show on Home and here. We don’t read your email or calendar.</p>
+      </div>
+    </section>
+  } @else {
+    <div class="jl__bar">
+      <div class="tl-tabs tl-tabs--underline tl-tabs--sm" role="tablist" aria-label="Stages">
+        <button
+          type="button"
+          role="tab"
+          class="tl-tab"
+          [class.tl-tab--selected]="tab() === 'all'"
+          [attr.aria-selected]="tab() === 'all'"
+          [tabindex]="tab() === 'all' ? 0 : -1"
+          (click)="selectTab('all')"
+          (keydown)="onTabKey($event, 0)"
+        >All <span class="tl-tab__count tl-num">{{ tabCount('all') }}</span></button>
+        @for (stage of stages; track stage.id; let i = $index) {
+          <button
+            type="button"
+            role="tab"
+            class="tl-tab"
+            [class.tl-tab--selected]="tab() === stage.id"
+            [attr.aria-selected]="tab() === stage.id"
+            [tabindex]="tab() === stage.id ? 0 : -1"
+            (click)="selectTab(stage.id)"
+            (keydown)="onTabKey($event, i + 1)"
+          >{{ stage.label }} <span class="tl-tab__count tl-num">{{ tabCount(stage.id) }}</span></button>
+        }
+      </div>
+      <div class="jl__filters">
+        <input
+          class="tl-input tl-input--sm jl__search"
+          type="search"
+          placeholder="Search company or role"
+          aria-label="Search company or role"
+          (input)="onSearch($any($event.target).value)"
+        />
+        <button
+          type="button"
+          class="tl-tag tl-tag--selectable"
+          [class.tl-tag--selected]="needsYou()"
+          [attr.aria-pressed]="needsYou()"
+          (click)="toggleNeedsYou()"
+        ><app-icon name="flag" [size]="14" />Needs you · {{ stats()?.needsYouCount ?? 0 }}</button>
+      </div>
+    </div>
+
+    @if (failed()) {
+      <p class="jl__muted" role="alert">We couldn’t load your jobs. Refresh the page to try again.</p>
+    } @else if (!page()) {
+      <div class="jl__loading"><app-spinner [size]="20" label="Loading your jobs" /></div>
+    } @else if (!page()!.items.length) {
+      <div class="tl-empty tl-empty--sm tl-empty--bordered">
+        <span class="tl-empty__tile tl-empty__tile--info" aria-hidden="true"><app-icon name="search" [size]="20" /></span>
+        <h2 class="tl-empty__title">No jobs match</h2>
+        <p class="tl-empty__desc">Try another stage or search.</p>
+        <div class="tl-empty__actions"><button appButton size="sm" type="button" (click)="clearFilters()">Clear filters</button></div>
+      </div>
+    } @else {
+      <div class="tl-dt tl-dt--compact">
+        <div class="tl-dt__scroll">
+          <table class="tl-dt__table">
+            <caption class="tl-sr-only">Your jobs, sorted by next step</caption>
+            <thead>
+              <tr>
+                <th scope="col" class="tl-dt__th jl__c-job">Job</th>
+                <th scope="col" class="tl-dt__th jl__c-stage">Stage</th>
+                <th scope="col" class="tl-dt__th">
+                  <span class="jl__hint">Next step
+                    <app-context-help term="Follow-up">A short, polite note a week after you apply. We remind you here and on Home. We don’t send anything for you.</app-context-help>
+                  </span>
+                </th>
+                <th scope="col" class="tl-dt__th jl__c-score">
+                  <span class="jl__hint">Score
+                    <app-context-help term="Score">Fit before tailoring, or the match score of your tailored resume, from 0 to 100.</app-context-help>
+                  </span>
+                </th>
+                <th scope="col" class="tl-dt__th jl__c-updated tl-dt__td--hide-narrow">Updated</th>
+                <th scope="col" class="tl-dt__act"><span class="tl-sr-only">Actions</span></th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (job of openRows(); track job.id) {
+                <ng-container *ngTemplateOutlet="row; context: { $implicit: job, dim: false }" />
+              }
+              @if (closedRows().length) {
+                <tr class="jl__closedrow"><td colspan="6">Closed · {{ closedRows().length }} · kept for your records</td></tr>
+                @for (job of closedRows(); track job.id) {
+                  <ng-container *ngTemplateOutlet="row; context: { $implicit: job, dim: true }" />
+                }
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+      @if (hasMore()) {
+        <div class="jl__more">
+          <button appButton size="sm" type="button" [loading]="loadingMore()" (click)="loadMore()">Show more jobs</button>
+        </div>
+      }
+    }
+  }
+</div>
+
+<ng-template #row let-job let-dim="dim">
+  @let s = score(job);
+  @let next = step(job);
+  <tr class="tl-dt__row tl-dt__row--clickable" [class.jl__dim]="dim" (click)="openRow(job, $event)">
+    <th scope="row" class="tl-dt__td tl-dt__td--primary">
+      <div class="jl__job">
+        <app-company-avatar [name]="job.companyName" size="sm" />
+        <div class="jl__jx">
+          <a class="jl__jt" [routerLink]="[jobsRoute, job.id]">{{ job.jobPosition || 'Untitled job' }}</a>
+          <span class="jl__co">{{ meta(job) }}</span>
+        </div>
+      </div>
+    </th>
+    <td class="tl-dt__td">
+      <div class="jl__st">
+        <app-status-pill
+          [status]="job.status"
+          [showStage]="true"
+          size="sm"
+          [interactive]="true"
+          [disabled]="busyJobId() === job.id"
+          (statusChange)="changeStatus(job, $event)"
+        />
+      </div>
+    </td>
+    <td class="tl-dt__td">
+      <div class="jl__ns" [class.jl__ns--due]="next.tone === 'due'" [class.jl__ns--soon]="next.tone === 'soon'">
+        @if (job.activeRun) {
+          <app-spinner [size]="16" label="Tailoring" />
+        } @else {
+          <app-icon [name]="next.icon" [size]="16" />
+        }
+        <span class="jl__jx">
+          <span class="jl__nl">
+            @if (next.lead) {
+              <b>{{ next.lead }}</b>
+            }{{ next.rest }}
+          </span>
+          @if (next.when) {
+            <span class="jl__when">{{ next.when }}</span>
+          }
+        </span>
+        @if (next.action === 'mark_applied') {
+          <app-mark-applied
+            [jobLine]="job.jobPosition + ' · ' + job.companyName"
+            (applied)="changeStatus(job, 'applied', $event)"
+          />
+        }
+      </div>
+    </td>
+    <td class="tl-dt__td">
+      @if (s.value !== null || job.activeRun) {
+        <app-score-ring [value]="s.value" [previous]="s.previous" [kind]="s.kind" [loading]="!!job.activeRun" size="sm" [showLabel]="false" />
+      } @else {
+        <span class="jl__muted jl__small">Not checked</span>
+      }
+    </td>
+    <td class="tl-dt__td tl-dt__td--hide-narrow"><span class="jl__muted jl__small">{{ updated(job) }}</span></td>
+    <td class="tl-dt__act">
+      <app-menu [label]="'More actions for ' + job.jobPosition" [items]="rowMenu" align="end" [minWidth]="220" (picked)="onRowMenu(job, $event)">
+        <button appMenuTrigger type="button" class="tl-iconbtn tl-iconbtn--sm" [attr.aria-label]="'More actions for ' + job.jobPosition">
+          <app-icon name="more-horizontal" [size]="16" />
+        </button>
+      </app-menu>
+    </td>
+  </tr>
+</ng-template>
+
+@if (trackOpen()) {
+  <app-track-job-dialog (closed)="trackOpen.set(false)" (tracked)="onTracked($event)" />
+}

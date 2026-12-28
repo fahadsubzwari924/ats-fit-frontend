@@ -1,0 +1,234 @@
+@if (store.isTailoring() || store.runFailed()) {
+  @let failed = store.runFailed();
+  <section [class]="'tl-gen tl-gen--panel tl-gen--' + (failed ? 'failed' : 'running')" [attr.aria-busy]="!failed" aria-labelledby="gen-title">
+    <header class="tl-gen__head">
+      <span class="tl-gen__mark" aria-hidden="true"><app-icon [name]="failed ? 'alert-circle' : 'wand'" [size]="20" /></span>
+      <div class="tl-gen__titles">
+        <h2 id="gen-title" class="tl-gen__title">{{ failed ? 'We couldn’t finish your resume' : 'Tailoring your resume' }}</h2>
+        <p class="tl-gen__sub">{{ store.summary()?.jobPosition }} · {{ store.summary()?.companyName }}</p>
+      </div>
+      <span class="tl-gen__time tl-num" title="Time elapsed">
+        <app-icon name="clock" [size]="14" /><span class="tl-sr-only">{{ failed ? 'Took ' : 'Elapsed ' }}</span>{{ elapsedText() }}
+      </span>
+    </header>
+    @if (!failed) {
+      <div class="tl-gen__bar" role="progressbar" aria-label="Working"><span class="tl-gen__bar-fill"></span></div>
+    }
+    <ol class="tl-gen__stages">
+      @for (stage of stages(); track stage.id) {
+        <li [class]="'tl-gen__stage tl-gen__stage--' + stage.status" [attr.aria-current]="stage.status === 'active' ? 'step' : null">
+          <span class="tl-gen__icon">
+            @if (stage.status === 'active') {
+              <app-spinner [size]="16" label="In progress" />
+            } @else {
+              <app-icon [name]="stage.status === 'done' ? 'check-circle' : stage.status === 'failed' ? 'x-circle' : 'circle'" [size]="16" [strokeWidth]="2" />
+            }
+          </span>
+          <span class="tl-gen__label">{{ stage.label }}
+            <span class="tl-sr-only">{{ stage.status === 'done' ? ', done' : stage.status === 'failed' ? ', failed' : stage.status === 'pending' ? ', not started' : ', in progress' }}</span>
+          </span>
+          <span class="tl-gen__detail">{{ stage.detail }}</span>
+        </li>
+      }
+    </ol>
+    @if (stalled()) {
+      <p class="tl-gen__stalled"><app-icon name="info" [size]="14" />Taking longer than usual. We’re still working, and nothing is lost if you leave.</p>
+    }
+    @if (failed) {
+      <div class="tl-gen__error" role="alert">
+        <p class="tl-gen__errtext">{{ errorText() }}</p>
+        <div class="tl-gen__actions">
+          <button appButton variant="primary" type="button" (click)="store.retryRun()"><app-icon name="refresh-cw" [size]="16" />Try again</button>
+          <button appButton variant="ghost" type="button" (click)="store.tab.set('overview')">Back to job</button>
+        </div>
+      </div>
+    } @else {
+      <footer class="tl-gen__foot">
+        <p class="tl-gen__leave">You can leave this page. We’ll keep working.</p>
+      </footer>
+    }
+  </section>
+} @else if (!store.generationId()) {
+  <section class="tl-card tab__card">
+    <div class="tl-empty tl-empty--md">
+      <span class="tl-empty__tile tl-empty__tile--primary" aria-hidden="true"><app-icon name="wand" [size]="24" /></span>
+      <h2 class="tl-empty__title">No tailored resume yet</h2>
+      <p class="tl-empty__desc">Tailor your resume for this job. You see every change before you download. Uses 1 credit.</p>
+      <div class="tl-empty__actions">
+        <button appButton variant="primary" type="button" [loading]="store.starting()" (click)="store.tailor()"><app-icon name="wand" [size]="16" />Tailor resume</button>
+        <button appButton variant="ghost" type="button" (click)="store.tab.set('overview')">Check your fit first</button>
+      </div>
+    </div>
+  </section>
+} @else if (!detail()) {
+  <div class="tab__center"><app-spinner [size]="24" label="Loading your tailored resume" /></div>
+} @else {
+  @let d = detail()!;
+  @let s = summary();
+  <div class="tab">
+    <nav class="tl-cs" aria-label="What changed">
+      <div class="tl-cs__main">
+        <span class="tl-cs__lead"><app-icon name="git-compare" [size]="16" />What changed</span>
+        @if (s.bullets || s.numbers || s.keywords.length || s.summaryChanged) {
+          <ul class="tl-cs__items">
+            @if (s.bullets) {
+              <li class="tl-cs__li"><button type="button" class="tl-cs__item" (click)="goTo('bullets')"><span class="tl-cs__n tl-num">{{ s.bullets }}</span>{{ s.bullets === 1 ? 'line reworded' : 'lines reworded' }}</button></li>
+            }
+            @if (s.numbers) {
+              <li class="tl-cs__li"><button type="button" class="tl-cs__item" (click)="goTo('numbers')"><span class="tl-cs__n tl-num">{{ s.numbers }}</span>{{ s.numbers === 1 ? 'number' : 'numbers' }} from your answers</button></li>
+            }
+            @if (s.keywords.length) {
+              <li class="tl-cs__li"><button type="button" class="tl-cs__item" [title]="s.keywords.join(', ')" (click)="goTo('keywords')"><span class="tl-cs__n tl-num">{{ s.keywords.length }}</span>{{ s.keywords.length === 1 ? 'keyword added' : 'keywords added' }}</button></li>
+            }
+            @if (s.summaryChanged) {
+              <li class="tl-cs__li"><button type="button" class="tl-cs__item" (click)="goTo('summary')">Summary updated</button></li>
+            }
+          </ul>
+        } @else {
+          <span class="tl-cs__none">No changes. Your resume already fits this job.</span>
+        }
+      </div>
+      <div class="tl-cs__side"><app-trust-badge size="sm" align="end" /></div>
+    </nav>
+
+    <div class="tab--split">
+      <section class="rt__paperwrap" aria-label="Your tailored resume">
+        <div class="tab__row">
+          <div class="tl-switch-field tl-switch-field--start">
+            <button
+              type="button"
+              role="switch"
+              class="tl-switch tl-switch--sm"
+              [class.tl-switch--on]="highlight()"
+              [attr.aria-checked]="highlight()"
+              aria-labelledby="rt-hl"
+              (click)="highlight.set(!highlight())"
+            ><span class="tl-switch__thumb"></span></button>
+            <span id="rt-hl" class="tab__small">Highlight changes</span>
+          </div>
+          @if (d.pageCount) {
+            <span class="tab__muted tab__small">{{ d.pageCount }} {{ d.pageCount === 1 ? 'page' : 'pages' }}</span>
+          }
+        </div>
+        <article class="tl-paper tl-paper--resume rt__paper" data-theme="light">
+          <header>
+            <p class="rt__name">{{ d.resume.name || 'Your name' }}</p>
+            @if (d.resume.headline; as headline) {
+              <p [class.tl-paper__mark]="marked(headline)">{{ headline.text }}</p>
+            }
+            <p class="tl-paper__muted">
+              {{ join([d.resume.contact?.email, d.resume.contact?.phone, d.resume.contact?.location]) }}
+            </p>
+          </header>
+          @if (d.resume.summary; as summaryLine) {
+            <section>
+              <h3 class="rt__h">Summary</h3>
+              <p><span [class.tl-paper__mark]="marked(summaryLine)">{{ summaryLine.text }}</span></p>
+            </section>
+          }
+          @if (d.resume.experience.length) {
+            <section>
+              <h3 class="rt__h">Experience</h3>
+              @for (role of d.resume.experience; track $index) {
+                <div class="tl-paper__role rt__role">
+                  <strong>{{ role.role }}{{ role.company ? ' · ' + role.company : '' }}</strong>
+                  <span class="tl-paper__muted">{{ role.dates }}</span>
+                </div>
+                <ul class="rt__bullets">
+                  @for (bullet of role.bullets; track $index) {
+                    <li><span [class.tl-paper__mark]="marked(bullet)">{{ bullet.text }}</span></li>
+                  }
+                </ul>
+              }
+            </section>
+          }
+          @if (d.resume.skills?.flat?.length) {
+            <section>
+              <h3 class="rt__h">Skills</h3>
+              <p>{{ d.resume.skills!.flat.join(', ') }}</p>
+            </section>
+          }
+          @if (d.resume.education?.length) {
+            <section>
+              <h3 class="rt__h">Education</h3>
+              @for (item of d.resume.education!; track $index) {
+                <p>{{ join([item.degree, item.school]) }} <span class="tl-paper__muted">{{ item.dates }}</span></p>
+              }
+            </section>
+          }
+        </article>
+      </section>
+
+      <aside class="tl-card tab__card tab__side">
+        <div class="rt__score">
+          @if (d.matchScore; as m) {
+            <app-score-ring [value]="m.after" [previous]="m.before" size="md" caption="Match score" />
+          }
+        </div>
+        <button appButton variant="primary" block type="button" [loading]="store.downloading()" (click)="store.downloadResume()">
+          <app-icon name="download" [size]="16" />Download PDF
+        </button>
+        @if (pending()) {
+          <p class="tab__muted tab__small">{{ pending() }} {{ pending() === 1 ? 'change' : 'changes' }} not reviewed yet. The PDF uses the tailored version until you revert one.</p>
+        }
+        @if (store.templates().length) {
+          <p class="tab__label" id="rt-template">Template</p>
+          <div class="tl-seg tl-seg--sm tl-seg--block" role="radiogroup" aria-labelledby="rt-template" [attr.aria-busy]="rendering()">
+            @for (template of store.templates(); track template.id) {
+              <button
+                type="button"
+                role="radio"
+                class="tl-seg__item"
+                [class.tl-seg__item--on]="(d.templateId || store.templateId()) === template.id"
+                [attr.aria-checked]="(d.templateId || store.templateId()) === template.id"
+                [disabled]="rendering()"
+                (click)="useTemplate(template.id)"
+              >{{ template.name }}</button>
+            }
+          </div>
+          <p class="tab__muted tab__small">Changing the template is free.</p>
+        }
+        @if (d.keywordCoverage; as kc) {
+          @if (kc.added.length) {
+            <p class="tab__label">Keywords added</p>
+            <div class="rt__chips">
+              @for (k of kc.added; track k) {
+                <span class="tl-kw tl-kw--added tl-kw--sm"><app-icon name="sparkles" [size]="12" [strokeWidth]="2" class="tl-kw__icon" /><span class="tl-kw__text">{{ k }}</span></span>
+              }
+            </div>
+          }
+          @if (kc.locked.length || kc.stillMissing.length) {
+            <p class="tab__label">Not added</p>
+            <div class="rt__chips">
+              @for (k of kc.locked.length ? kc.locked : kc.stillMissing; track k) {
+                <span class="tl-kw tl-kw--locked tl-kw--sm"><app-icon name="lock" [size]="12" [strokeWidth]="2" class="tl-kw__icon" /><span class="tl-kw__text">{{ k }}</span></span>
+              }
+            </div>
+            <p class="tab__muted tab__small">Not in your experience, so we didn’t add them.</p>
+          }
+        }
+        <div class="rt__letter">
+          <p class="rt__lettertitle"><app-icon name="mail" [size]="16" />Cover letter</p>
+          <p class="tab__muted tab__small">Written from this resume. Uses 1 cover letter credit.</p>
+          <button appButton size="sm" type="button" (click)="store.tab.set('letter')">
+            {{ store.summary()?.latestGeneration?.hasCoverLetter ? 'Open cover letter' : 'Write cover letter' }}
+          </button>
+        </div>
+      </aside>
+    </div>
+
+    @if (changes().length) {
+      <section class="rt__changes" aria-labelledby="rt-edits">
+        <div class="tab__row">
+          <h2 id="rt-edits" class="tab__h2">Every edit · {{ changes().length }}</h2>
+          @if (d.decisions.isChangedByYou) {
+            <button appButton variant="ghost" size="sm" type="button" (click)="resetAll()"><app-icon name="rotate-ccw" [size]="14" />Reset to tailored</button>
+          }
+        </div>
+        @for (change of changes(); track change.id) {
+          <app-diff-block [change]="change" [busy]="busyChange() === change.id" (decided)="decide(change, $event)" />
+        }
+      </section>
+    }
+  </div>
+}
