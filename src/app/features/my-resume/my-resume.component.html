@@ -147,7 +147,7 @@
                           <strong>{{ counts().open }} {{ counts().open === 1 ? 'line could' : 'lines could' }} be stronger</strong>
                           <span class="muted small">About {{ counts().open < 4 ? 2 : 3 }} minutes</span>
                         </p>
-                        <button appButton variant="primary" block type="button" (click)="selectTab('numbers')">Add numbers</button>
+                        <button appButton variant="primary" block type="button" (click)="selectTab('numbers')">{{ store.answerLabel() }}</button>
                       } @else {
                         <p class="muted small">Every line has a real result. Each resume you tailor uses them, word for word.</p>
                       }

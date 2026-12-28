@@ -47,6 +47,11 @@ export class MyResumeStore {
     const answered = q.filter((x) => x.isAnswered).length;
     return { total: q.length, answered, open: q.length - answered };
   });
+  /** "Answer 3 quick questions": one question for each line that could be stronger. */
+  readonly answerLabel = computed(() => {
+    const open = this.counts().open;
+    return `Answer ${open} quick ${open === 1 ? 'question' : 'questions'}`;
+  });
   readonly quota = computed(() => this.status()?.quota ?? null);
   readonly lastArchived = computed(() => {
     const id = this.status()?.lastArchivedExtractId;
