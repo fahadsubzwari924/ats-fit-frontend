@@ -1,6 +1,7 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { CommonModule } from '@angular/common';
+import { AppearanceService } from '@core/services/appearance.service';
 
 @Component({
   selector: 'app-root',
@@ -10,4 +11,6 @@ import { CommonModule } from '@angular/common';
 })
 export class AppComponent {
   title = 'resume-maker-fe';
+  /** Applies the saved light or dark appearance at start. */
+  private readonly appearance = inject(AppearanceService);
 }

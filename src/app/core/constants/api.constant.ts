@@ -84,7 +84,9 @@ export const API_ROUTES = {
     USER_SUBSCRIPTION: 'subscriptions/user/subscriptions',
     PAYMENT_HISTORY: 'subscriptions/payment-history',
     CANCEL_SUBSCRIPTION: 'subscriptions',
-    // BILLING_INFO: 'subscriptions/billing-info',
+    OVERVIEW: 'subscriptions/me',
+    CUSTOMER_PORTAL: 'subscriptions/customer-portal',
+    CANCEL: (subscriptionId: string) => `subscriptions/${subscriptionId}/cancel`,
   },
 
   BETA: {

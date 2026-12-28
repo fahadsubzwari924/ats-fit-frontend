@@ -1,0 +1,178 @@
+@let a = account();
+<div class="st-account">
+  @if (!a) {
+    <p class="st-muted">Loading your account…</p>
+  } @else {
+    <section class="tl-card st-row" aria-labelledby="ac-name">
+      <div class="st-row__lead">
+        <h2 id="ac-name" class="st-h3">Name</h2>
+        <p class="st-small st-muted">On your account. Your resume keeps the name written on it.</p>
+      </div>
+      <div class="st-row__body">
+        <div class="st-namefield">
+          <div class="tl-input tl-input--md" [class.tl-input--invalid]="!!nameError()">
+            <input
+              class="tl-input__control"
+              type="text"
+              autocomplete="name"
+              maxlength="100"
+              aria-labelledby="ac-name"
+              [attr.aria-describedby]="nameError() ? 'ac-name-error' : null"
+              [value]="name()"
+              (input)="onName($any($event.target).value)"
+              (keydown.enter)="saveName()"
+            />
+          </div>
+          <button
+            appButton
+            variant="secondary"
+            type="button"
+            [loading]="savingName()"
+            [disabled]="!nameChanged() || !nameValid()"
+            (click)="saveName()"
+          >
+            Save name
+          </button>
+        </div>
+        @if (nameError(); as message) {
+          <p class="st-small st-error" id="ac-name-error" role="alert">{{ message }}</p>
+        } @else if (nameSaved()) {
+          <p class="st-small st-ok st-inline" role="status"><app-icon name="check" [size]="14" /> Name saved</p>
+        } @else if (name().trim().length && !nameValid()) {
+          <p class="st-small st-muted">Use 2 to 100 characters.</p>
+        }
+      </div>
+    </section>
+
+    <section class="tl-card st-row" aria-labelledby="ac-email">
+      <div class="st-row__lead">
+        <h2 id="ac-email" class="st-h3">Email</h2>
+      </div>
+      <div class="st-row__body">
+        <p class="st-strong st-break">{{ a.email }}</p>
+        <p class="st-small st-muted">To change it, <a [href]="contactUrl" target="_blank" rel="noopener">contact us</a>.</p>
+      </div>
+    </section>
+
+    <section class="tl-card st-row" aria-labelledby="ac-password">
+      <div class="st-row__lead">
+        <h2 id="ac-password" class="st-h3 st-inline">
+          {{ isGoogle() ? 'Signing in' : 'Password' }}
+          <app-context-help [term]="isGoogle() ? 'Signing in' : 'Password'">
+            @if (isGoogle()) {
+              Your account uses Google to sign in, so Tairly never stores a password for you.
+            } @else {
+              We never show or email your password. A reset link lets you choose a new one.
+            }
+          </app-context-help>
+        </h2>
+      </div>
+      <div class="st-row__body">
+        @if (isGoogle()) {
+          <p>You sign in with Google. There's no Tairly password to change.</p>
+          <p class="st-small st-muted">Your password lives in your Google account.</p>
+        } @else if (linkSent()) {
+          <app-alert tone="success" title="We emailed you a reset link">
+            Open it from {{ a.email }}. It works for 1 hour. Until you use it, your password stays the same.
+          </app-alert>
+          <button appButton variant="secondary" size="sm" type="button" [loading]="sendingLink()" (click)="sendLink()">
+            Send another link
+          </button>
+        } @else {
+          <p class="st-small st-muted">We email you a link to choose a new password. It works for 1 hour.</p>
+          <button appButton variant="secondary" type="button" [loading]="sendingLink()" (click)="sendLink()">
+            Email me a reset link
+          </button>
+        }
+      </div>
+    </section>
+
+    <section class="tl-card st-row" aria-labelledby="ac-look">
+      <div class="st-row__lead">
+        <h2 id="ac-look" class="st-h3">Appearance</h2>
+        <p class="st-small st-muted">Changes right away. Saved on this device.</p>
+      </div>
+      <div class="st-row__body">
+        <div class="tl-seg tl-seg--md" role="radiogroup" aria-labelledby="ac-look">
+          @for (look of looks; track look.value) {
+            <button
+              type="button"
+              role="radio"
+              class="tl-seg__item"
+              [class.tl-seg__item--on]="appearanceService.appearance() === look.value"
+              [attr.aria-checked]="appearanceService.appearance() === look.value"
+              (click)="appearanceService.set(look.value)"
+            >
+              {{ look.label }}
+            </button>
+          }
+        </div>
+      </div>
+    </section>
+
+    <section class="tl-card st-row" aria-labelledby="ac-help">
+      <div class="st-row__lead">
+        <h2 id="ac-help" class="st-h3">Help</h2>
+        <p class="st-small st-muted">We answer in 1–2 business days.</p>
+      </div>
+      <div class="st-row__body">
+        <a appButton variant="secondary" [href]="contactUrl" target="_blank" rel="noopener">
+          <app-icon name="mail" [size]="16" /> Contact us
+        </a>
+      </div>
+    </section>
+
+    <section class="tl-card st-row" aria-labelledby="ac-delete">
+      <div class="st-row__lead">
+        <h2 id="ac-delete" class="st-h3">Delete account</h2>
+        <p class="st-small st-muted">Deletes your account, resumes, applications and letters for good.</p>
+      </div>
+      <div class="st-row__body">
+        @if (mustCancelFirst()) {
+          <p class="st-small">Pro still renews. <a routerLink="/settings/cancel">Cancel Pro</a> first, then you can delete your account.</p>
+        } @else {
+          <button appButton variant="ghost" type="button" class="st-danger-btn" (click)="openDelete()">Delete account</button>
+        }
+      </div>
+    </section>
+  }
+</div>
+
+@if (deleteOpen()) {
+  <app-dialog title="Delete your account?" size="md" role="alertdialog" (closed)="deleteOpen.set(false)">
+    <div class="st-dialog">
+      <p>This deletes your account, resumes, applications and letters for good. We can't bring them back.</p>
+      <p class="st-small st-muted">We keep payment records, without your name or email.</p>
+      <div class="tl-field">
+        <label class="tl-field__label" for="ac-confirm">Type {{ confirmWord }} to confirm</label>
+        <div class="tl-input tl-input--md">
+          <input
+            id="ac-confirm"
+            class="tl-input__control"
+            type="text"
+            autocomplete="off"
+            [value]="typed()"
+            (input)="typed.set($any($event.target).value)"
+            (keydown.enter)="confirmDelete()"
+          />
+        </div>
+      </div>
+      @if (deleteError(); as message) {
+        <app-alert tone="danger" title="Your account isn't deleted">{{ message }}</app-alert>
+      }
+    </div>
+    <div dialogFooter class="st-dialog__actions">
+      <button appButton variant="secondary" type="button" [disabled]="deleting()" (click)="deleteOpen.set(false)">Keep account</button>
+      <button
+        appButton
+        variant="danger"
+        type="button"
+        [loading]="deleting()"
+        [disabled]="typed().trim() !== confirmWord"
+        (click)="confirmDelete()"
+      >
+        Delete account
+      </button>
+    </div>
+  </app-dialog>
+}

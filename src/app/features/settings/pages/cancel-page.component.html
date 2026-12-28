@@ -1,0 +1,70 @@
+@let o = overview();
+<div class="pg pg--narrow">
+  <a class="pg__back" routerLink="/settings"><app-icon name="arrow-left" [size]="16" /> Plan and credits</a>
+
+  @if (loadError(); as message) {
+    <app-alert tone="danger" title="We couldn’t load your plan">{{ message }}</app-alert>
+  } @else if (!o) {
+    <p class="pg__muted">Loading your plan…</p>
+  } @else if (endedOn()) {
+    <section class="tl-card pg__done" role="status">
+      <span class="pg__ok"><app-icon name="check-circle" [size]="28" /></span>
+      <h1 class="pg__title">Pro is cancelled</h1>
+      <p>You keep Pro until {{ paidUntil() }}. After that you’re on Free. Nothing is charged again and nothing is deleted.</p>
+      <p class="pg__muted">You can start Pro again once it ends.</p>
+      <a appButton variant="primary" routerLink="/settings">Back to Plan and credits</a>
+    </section>
+  } @else if (!canCancel()) {
+    <header class="pg__header">
+      <h1 class="pg__title">There’s nothing to cancel</h1>
+      <p class="pg__sub">You don’t have Pro that renews, so nothing will be charged.</p>
+    </header>
+    <a appButton variant="secondary" routerLink="/settings">Back to Plan and credits</a>
+  } @else {
+    <header class="pg__header">
+      <h1 class="pg__title">Cancel Pro</h1>
+      <p class="pg__sub">You’ve paid until {{ paidUntil() }}, so you keep Pro until then. Nothing is deleted.</p>
+    </header>
+
+    <div class="pg__lists">
+      <section class="tl-card pg__list">
+        <h2 class="pg__h3">Until {{ paidUntil() }}</h2>
+        <p class="pg__muted pg__small">You keep all of Pro</p>
+        <ul>
+          <li>{{ limits.pro.resumes }} tailored resumes and {{ limits.pro.letters }} cover letters a month</li>
+          <li>Replacing your resume {{ limits.pro.replacements }}</li>
+          <li>All your history</li>
+        </ul>
+      </section>
+      <section class="tl-card pg__list">
+        <h2 class="pg__h3">After {{ paidUntil() }}</h2>
+        <p class="pg__muted pg__small">You move to Free</p>
+        <ul>
+          <li>{{ limits.free.resumes }} tailored resumes, {{ limits.free.letters }} cover letter and {{ limits.free.fitChecks }} fit checks a month</li>
+          <li>Replacing your resume {{ limits.free.replacements.toLowerCase() }}</li>
+          <li>History from the last 30 days. Older items are hidden, not deleted.</li>
+        </ul>
+      </section>
+      <section class="tl-card pg__list">
+        <h2 class="pg__h3">Always</h2>
+        <p class="pg__muted pg__small">These never go away</p>
+        <ul>
+          <li>Your applications and their status</li>
+          <li>Your current resume</li>
+        </ul>
+      </section>
+    </div>
+
+    @if (failed()) {
+      <app-alert tone="danger" title="Pro isn’t cancelled yet">
+        Something went wrong on our side, so nothing changed. Pro still renews on {{ paidUntil() }} at {{ renewal() }}. Try again in a
+        minute.
+      </app-alert>
+    }
+
+    <div class="pg__actions pg__actions--row">
+      <a appButton variant="secondary" routerLink="/settings">Keep Pro</a>
+      <button appButton variant="secondary" type="button" [loading]="cancelling()" (click)="cancel()">Cancel Pro</button>
+    </div>
+  }
+</div>

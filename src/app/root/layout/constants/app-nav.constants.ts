@@ -12,7 +12,7 @@ export const APP_PRIMARY_NAV: readonly AppNavItem[] = [
 ];
 
 export const APP_SECONDARY_NAV: readonly AppNavItem[] = [
-  { id: 'billing', label: 'Plan and billing', shortLabel: 'Billing', icon: 'credit-card', route: AppRoutes.BILLING },
+  { id: 'settings', label: 'Settings', icon: 'settings', route: AppRoutes.SETTINGS },
 ];
 
 export const SIDEBAR_COLLAPSED_STORAGE_KEY = 'tairly.sidebar.collapsed';

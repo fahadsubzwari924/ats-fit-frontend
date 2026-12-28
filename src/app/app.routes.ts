@@ -42,11 +42,23 @@ export const routes: Routes = [
       // Jobs and applications are one list now.
       { path: 'applications', redirectTo: 'jobs' },
       {
-        path: 'billing',
-        data: { title: 'Plan and billing' },
-        canActivate: [authGuard],
-        loadComponent: () => import('@features/billing/billing.component').then(m => m.BillingComponent)
-      }
+        path: 'settings',
+        data: { title: 'Settings' },
+        loadComponent: () => import('@features/settings/settings.component').then((m) => m.SettingsComponent),
+      },
+      {
+        path: 'settings/upgrade',
+        data: { title: 'Pro' },
+        loadComponent: () =>
+          import('@features/settings/pages/upgrade-page.component').then((m) => m.UpgradePageComponent),
+      },
+      {
+        path: 'settings/cancel',
+        data: { title: 'Cancel Pro' },
+        loadComponent: () => import('@features/settings/pages/cancel-page.component').then((m) => m.CancelPageComponent),
+      },
+      // Checkout returns to /billing?payment=success; the query is kept.
+      { path: 'billing', redirectTo: 'settings' },
     ]
   },
   {

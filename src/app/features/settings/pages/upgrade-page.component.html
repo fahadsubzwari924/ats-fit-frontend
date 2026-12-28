@@ -1,0 +1,126 @@
+@let o = overview();
+<div class="pg">
+  <a class="pg__back" routerLink="/settings"><app-icon name="arrow-left" [size]="16" /> Plan and credits</a>
+  <header class="pg__header">
+    <h1 class="pg__title">Free and Pro, side by side</h1>
+    <p class="pg__sub">
+      {{ today() }}
+      Nothing is charged until you pay on the checkout page.
+    </p>
+  </header>
+
+  @if (loadError(); as message) {
+    <app-alert tone="danger" title="We couldn’t load the prices">{{ message }}</app-alert>
+  } @else if (o && !o.canStartCheckout) {
+    <app-alert tone="info" title="You can’t start Pro right now">
+      @if (o.canStartAgainOn) {
+        Your Pro runs until {{ longDate(o.canStartAgainOn) }}. You can start it again after that.
+      } @else {
+        You already have Pro.
+      }
+      <a routerLink="/settings">Back to Plan and credits</a>
+    </app-alert>
+  }
+
+  <div class="pg__grid">
+    <section class="tl-card pg__compare" aria-labelledby="pg-compare">
+      <h2 id="pg-compare" class="tl-sr-only">What each plan gives you</h2>
+      <table class="pg-table">
+        <thead>
+          <tr><th scope="col"><span class="tl-sr-only">Feature</span></th><th scope="col">Free</th><th scope="col">Pro</th></tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row">Tailored resumes</th><td>{{ limits.free.resumes }} a month</td><td>{{ limits.pro.resumes }} a month</td></tr>
+          <tr><th scope="row">Cover letters</th><td>{{ limits.free.letters }} a month</td><td>{{ limits.pro.letters }} a month</td></tr>
+          <tr><th scope="row">Fit checks</th><td>{{ limits.free.fitChecks }} a month</td><td>{{ limits.pro.fitChecks }} a month</td></tr>
+          <tr>
+            <th scope="row">
+              <span class="pg-inline">Replace your resume
+                <app-context-help term="Replacing your resume">
+                  Upload a newer resume. We read it again, and your old one stays in Past resumes for 30 days.
+                </app-context-help>
+              </span>
+            </th>
+            <td>{{ limits.free.replacements }}</td>
+            <td>{{ limits.pro.replacements }}</td>
+          </tr>
+          <tr><th scope="row">History</th><td>{{ limits.free.history }}</td><td>{{ limits.pro.history }}</td></tr>
+        </tbody>
+      </table>
+      <p class="pg__note">Credits reset on the 1st of each month on both plans. Everything you made on Free stays.</p>
+    </section>
+
+    <aside class="tl-card pg__aside" aria-labelledby="pg-pay">
+      @if (plans() === null && !loadError()) {
+        <p class="pg__muted">Loading prices…</p>
+      } @else if (!choices().length) {
+        <p class="pg__muted">Pro prices aren’t available right now. Try again in a few minutes.</p>
+      } @else {
+        <fieldset class="tl-choices">
+          <legend id="pg-pay" class="pg__h2">How do you want to pay?</legend>
+          @for (c of choices(); track c.plan.id) {
+            <label class="tl-choice" [class.tl-choice--on]="selected() === c">
+              <input
+                class="tl-choice__input"
+                type="radio"
+                name="cycle"
+                [value]="c.cycle"
+                [checked]="selected() === c"
+                (change)="cycle.set(c.cycle)"
+              />
+              <span class="tl-choice__titlerow">
+                <span class="tl-choice__title">{{ c.title }}</span>
+                @if (c.plan.savingsPercent) {
+                  <app-badge tone="success">Save {{ c.plan.savingsPercent }}%</app-badge>
+                }
+                @if (c.plan.isFoundingRate) {
+                  <app-badge tone="primary">Founding rate</app-badge>
+                }
+              </span>
+              <span class="tl-choice__meta"><b class="tl-num">{{ c.price }}</b> {{ c.per }}</span>
+              @if (c.note) {
+                <span class="tl-choice__desc">{{ c.note }}</span>
+              }
+            </label>
+          }
+        </fieldset>
+
+        <div>
+          <h3 class="pg__h3">What happens next</h3>
+          <ol class="pg__steps">
+            <li>You pay on our payment partner’s checkout page.</li>
+            <li>Pro turns on, and this month’s usage starts again from 0.</li>
+            <li>Pro renews on {{ renewsOn() }}. Cancel anytime before then.</li>
+          </ol>
+        </div>
+
+        @if (selected(); as s) {
+          <p class="pg__total">
+            You’ll pay <b class="tl-num">{{ s.price }}</b> today. Renews {{ renewsOn() }} at {{ s.price }}. Cancel anytime.
+          </p>
+        }
+
+        @if (startError(); as message) {
+          <app-alert tone="danger" title="Checkout didn’t open">{{ message }}</app-alert>
+        }
+
+        <div class="pg__actions">
+          <button
+            appButton
+            variant="primary"
+            block
+            type="button"
+            [loading]="starting()"
+            [disabled]="!o?.canStartCheckout"
+            (click)="checkout()"
+          >
+            Continue to checkout
+          </button>
+          <button appButton variant="ghost" block type="button" (click)="stayOnFree()">
+            {{ o?.planSource === 'beta' ? 'Not now' : 'Stay on Free' }}
+          </button>
+        </div>
+      }
+    </aside>
+  </div>
+</div>
