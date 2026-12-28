@@ -25,6 +25,11 @@ export const routes: Routes = [
         loadComponent: () => import('@features/jobs/pages/jobs-list/jobs-list.component').then((m) => m.JobsListComponent),
       },
       {
+        path: 'resume',
+        data: { title: 'My resume' },
+        loadComponent: () => import('@features/my-resume/my-resume.component').then((m) => m.MyResumeComponent),
+      },
+      {
         path: 'jobs/new',
         data: { title: 'Add a job' },
         loadComponent: () => import('@features/jobs/pages/add-job/add-job.component').then((m) => m.AddJobComponent),

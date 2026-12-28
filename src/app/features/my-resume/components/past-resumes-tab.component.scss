@@ -1,0 +1,15 @@
+:host { display: flex; flex-direction: column; gap: var(--space-8, 40px); max-width: 760px; }
+p, h2, h3 { margin: 0; }
+.muted { color: var(--text-muted); }
+.small { font-size: 13px; line-height: 20px; }
+.pr__section { display: flex; flex-direction: column; gap: var(--space-3); }
+.pr__h { font-size: 15px; line-height: 22px; font-weight: 600; }
+.pr__hint { display: inline-flex; align-items: center; gap: var(--space-1); }
+.pr__card { padding: var(--space-5); }
+.pr__card--now { border-color: var(--primary); }
+.pr__main { display: flex; flex-direction: column; gap: var(--space-3); }
+.pr__name { font-size: 16px; line-height: 24px; font-weight: 600; overflow-wrap: anywhere; }
+.pr__progress { display: flex; flex-direction: column; gap: var(--space-1-5); max-width: 360px; }
+.pr__row { display: flex; justify-content: space-between; align-items: center; gap: var(--space-3); flex-wrap: wrap; }
+.pr__row--start { justify-content: flex-start; }
+.pr__row--top { align-items: flex-start; }

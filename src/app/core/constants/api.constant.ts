@@ -67,6 +67,9 @@ export const API_ROUTES = {
     ONBOARDING_STEP: 'users/onboarding',
     ONBOARDING_RESUME: 'users/onboarding/resume',
     ACTIVE_RESUME: 'users/resume',
+    ACTIVE_RESUME_DOWNLOAD: 'users/resumes/active/download',
+    PAST_RESUMES: 'users/past-resumes',
+    PAST_RESUME_DOWNLOAD: (extractId: string) => `users/past-resumes/${extractId}/download`,
     RETRY_RESUME_READ: (extractId: string) => `users/processed-resumes/${extractId}/retry`,
   },
   PROFILE: {

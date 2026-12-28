@@ -5,7 +5,8 @@ import {
   ProgressStep,
   ProgressStepsComponent,
 } from '@shared/design-system';
-import { READING_FAILURE_COPY, READING_STAGES } from '../../constants/onboarding.constants';
+import { READING_FAILURE_COPY } from '../../constants/onboarding.constants';
+import { readingSteps } from '../../constants/reading-steps.util';
 import { ResumePaperReading } from '../../models/resume-paper.model';
 
 /**
@@ -74,18 +75,5 @@ export class ReadingPanelComponent {
     return READING_FAILURE_COPY[reading.failureReason ?? 'extraction_failed'];
   });
 
-  protected readonly steps = computed<ProgressStep[]>(() => {
-    const stage = this.reading()?.stage ?? 'queued';
-    const failed = stage === 'failed';
-    const current = READING_STAGES.findIndex((s) => s.id === stage);
-    return READING_STAGES.map((s, i) => {
-      if (failed) return { id: s.id, label: s.label, status: 'pending' as const };
-      if (stage === 'done' || i < current) return { id: s.id, label: s.label, status: 'done' as const };
-      // Queued: the first stage is about to start.
-      const isActive = i === current || (current === -1 && i === 0);
-      return isActive
-        ? { id: s.id, label: s.label, status: 'active' as const, detail: s.detail }
-        : { id: s.id, label: s.label, status: 'pending' as const };
-    });
-  });
+  protected readonly steps = computed<ProgressStep[]>(() => readingSteps(this.reading()));
 }
