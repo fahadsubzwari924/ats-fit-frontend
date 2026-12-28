@@ -1,0 +1,183 @@
+<div class="home">
+  <div class="home__intro">
+    <h1 class="home__greeting">{{ greeting() }}</h1>
+    <p class="home__muted">{{ subline() }}</p>
+  </div>
+
+  <section class="tl-card home__start" aria-labelledby="home-start">
+    <h2 id="home-start" class="home__h2"><app-icon name="file-text" [size]="18" /> Start with a job</h2>
+    <div class="home__paste">
+      <div class="home__field">
+        <div class="tl-textarea tl-textarea--md" [class.tl-textarea--invalid]="descriptionError()"><textarea class="tl-textarea__control"
+          rows="3"
+          aria-label="Job description"
+          [attr.aria-invalid]="descriptionError() ? true : null"
+          [attr.aria-describedby]="descriptionError() ? 'home-desc-error' : 'home-desc-hint'"
+          placeholder="Paste the job description. You’ll confirm the title and company next."
+          [maxlength]="maxLength"
+          [ngModel]="description()"
+          (ngModelChange)="description.set($event); descriptionError.set('')"
+          (keydown)="onDescriptionKey($event)"
+          [disabled]="saving()"
+        ></textarea></div>
+        @if (descriptionError()) {
+          <p id="home-desc-error" class="tl-field__error" role="alert">{{ descriptionError() }}</p>
+        }
+      </div>
+      <button appButton variant="primary" size="lg" type="button" [loading]="saving()" (click)="addJob()">Tailor resume</button>
+    </div>
+    <div class="home__row">
+      <span id="home-desc-hint" class="home__small home__hint">
+        <kbd class="tl-kbd tl-kbd--sm">⌘</kbd><kbd class="tl-kbd tl-kbd--sm">Enter</kbd>
+        to start · we check your fit first, free
+      </span>
+      <span class="home__small home__hint">
+        {{ quotaLine() }}
+        <app-context-help term="Credits">
+          A tailored resume uses 1 credit when it finishes. Checking your fit is free. Credits reset each month.
+        </app-context-help>
+      </span>
+    </div>
+  </section>
+
+  <div class="home__grid">
+    <section class="tl-card home__jobs" aria-labelledby="home-jobs">
+      <div class="home__row">
+        <h2 id="home-jobs" class="home__h2">Your jobs <span class="home__small home__muted home__thin">· what needs you first</span></h2>
+        @if (page()?.total) {
+          <a class="home__small home__link" [routerLink]="jobsRoute">View all {{ page()!.total }} jobs</a>
+        }
+      </div>
+
+      @if (jobsFailed()) {
+        <p class="home__muted" role="alert">We couldn’t load your jobs. Refresh the page to try again.</p>
+      } @else if (!page()) {
+        <div class="home__loading"><app-spinner [size]="20" label="Loading your jobs" /></div>
+      } @else if (isNew()) {
+        <div class="home__empty">
+          <p class="home__emptytitle">Every job you paste lands here</p>
+          <p class="home__muted home__small">With its fit, your tailored resume and where you applied.</p>
+          <div class="home__example" aria-hidden="true">
+            <app-score-ring [value]="71" size="sm" [showLabel]="false" kind="fit" />
+            <div class="home__job">
+              <span class="home__title">Backend Engineer</span>
+              <span class="home__meta">Example company · Fit 71 · Good</span>
+            </div>
+            <span class="tl-status tl-status--neutral tl-status--sm"><app-icon name="bookmark" [size]="12" />Saved</span>
+          </div>
+        </div>
+      } @else {
+        <table class="home__table">
+          <caption class="tl-sr-only">Your jobs, what needs you first</caption>
+          <thead>
+            <tr>
+              <th scope="col">Score</th>
+              <th scope="col">Job</th>
+              <th scope="col">Status</th>
+              <th scope="col">Next step</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (job of jobs(); track job.id) {
+              @let s = score(job);
+              @let next = step(job);
+              <tr>
+                <td>
+                  <app-score-ring
+                    [value]="s.value"
+                    [previous]="s.previous"
+                    [kind]="s.kind"
+                    [loading]="!!job.activeRun"
+                    size="sm"
+                    [showLabel]="false"
+                  />
+                </td>
+                <th scope="row" class="home__job">
+                  <a class="home__title" [routerLink]="[jobsRoute, job.id]">{{ job.jobPosition || 'Untitled job' }}</a>
+                  @if (job.activeRun) {
+                    <span class="home__meta home__meta--live">
+                      <span class="tl-statusdot tl-statusdot--primary tl-statusdot--pulse">
+                        <span class="tl-statusdot__dot" aria-hidden="true"></span>Tailoring · {{ stageLabel(job) }}
+                      </span>
+                      <span class="home__muted">Step {{ job.activeRun.step }} of {{ job.activeRun.steps }}</span>
+                    </span>
+                  } @else {
+                    <span class="home__meta">
+                      {{ job.companyName }}
+                      @if (job.latestGeneration?.matchScore; as match) {
+                        · Match score {{ match.before !== null ? match.before + ' → ' : '' }}{{ match.after }}
+                        · <span class="home__hint"><app-icon name="check" [size]="14" />Resume</span>
+                        @if (job.latestGeneration?.hasCoverLetter) {
+                          · <span class="home__hint"><app-icon name="check" [size]="14" />Cover letter</span>
+                        }
+                      } @else if (job.fit) {
+                        · Fit {{ job.fit.score }} · {{ job.fit.bandLabel }} · Not tailored yet
+                      }
+                    </span>
+                  }
+                </th>
+                <td>
+                  <app-status-pill
+                    [status]="job.status"
+                    size="sm"
+                    [interactive]="true"
+                    [disabled]="busyJobId() === job.id"
+                    (statusChange)="changeStatus(job, $event)"
+                  />
+                </td>
+                <td>
+                  <div class="home__next">
+                    @switch (next.action) {
+                      @case ('mark_applied') {
+                        <app-mark-applied
+                          [jobLine]="job.jobPosition + ' · ' + job.companyName"
+                          (applied)="changeStatus(job, 'applied', $event)"
+                        />
+                      }
+                      @case ('tailor') {
+                        <button appButton size="sm" type="button" (click)="openJob(job)">{{ next.label }}</button>
+                      }
+                      @default {
+                        @if (next.label) {
+                          <button appButton [variant]="next.emphasis" size="sm" type="button" (click)="openJob(job, next.action === 'open' ? undefined : 'application')">
+                            {{ next.label }}
+                          </button>
+                        }
+                      }
+                    }
+                    <span class="home__small home__muted">{{ next.line }}</span>
+                  </div>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      }
+    </section>
+
+    <section class="tl-card home__resume" aria-labelledby="home-resume">
+      <h2 id="home-resume" class="home__h2">
+        Your resume
+        <app-context-help term="Base resume">
+          The original we start from for every job. Tailoring never changes it.
+        </app-context-help>
+      </h2>
+      @if (paper(); as page) {
+        <div class="home__mini" aria-hidden="true">
+          <div class="home__clip"><app-resume-paper [resume]="page" mode="ready" /></div>
+        </div>
+        <div class="home__legend home__small">
+          <span class="home__hint"><span class="home__swatch"></span>Your numbers · {{ page.questions.withAnswer }}</span>
+          <span class="home__hint"><span class="home__dash"></span>Could be stronger · {{ page.questions.unanswered + page.questions.skipped }}</span>
+        </div>
+        <p class="home__small home__muted home__file">
+          <app-icon name="file-text" [size]="14" />{{ page.file.fileName }}
+        </p>
+      } @else if (resume()) {
+        <p class="home__muted home__hint"><app-spinner [size]="16" label="Reading your resume" /> Reading your resume.</p>
+      } @else {
+        <div class="home__loading"><app-spinner [size]="20" label="Loading your resume" /></div>
+      }
+    </section>
+  </div>
+</div>

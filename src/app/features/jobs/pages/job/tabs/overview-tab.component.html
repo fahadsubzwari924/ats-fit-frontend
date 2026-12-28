@@ -1,0 +1,177 @@
+<div class="tab tab--split">
+  <section class="tl-card tab__card" aria-labelledby="ov-fit">
+    @if (fit(); as f) {
+      <div class="ov__head">
+        <app-score-ring [value]="f.score" size="lg" kind="fit" [bandLabel]="f.bandLabel ? f.bandLabel : ''" caption="Your fit" />
+        <div class="ov__intro">
+          <h2 id="ov-fit" class="tab__h2">{{ f.bandLabel || 'Your fit' }}</h2>
+          <p class="tab__muted">
+            How well your experience fits this job before any tailoring. Tailoring rewords what you have; it never adds skills you don’t have.
+          </p>
+          <button appButton variant="ghost" size="sm" type="button" [loading]="checking()" (click)="checkFit()">
+            <app-icon name="refresh-cw" [size]="14" />Check again
+          </button>
+        </div>
+      </div>
+
+      @if (rows().length) {
+        <div class="tl-fit">
+          <div class="tl-fit__header">
+            <h3 class="tl-fit__title">Why {{ f.score }}</h3>
+            <app-context-help term="How we score this">We compare the job description with your resume and your answers. Nothing here is guessed from your name, school or photo.</app-context-help>
+          </div>
+          <ul class="tl-fit__list">
+            @for (row of rows(); track row.key) {
+              <li [class]="'tl-fit__row tl-fit__row--' + row.status">
+                <div class="tl-fit__head">
+                  <span class="tl-fit__label">{{ row.label }}<app-context-help [term]="row.label">{{ row.help }}</app-context-help></span>
+                  <span
+                    class="tl-fit__meter"
+                    role="meter"
+                    [attr.aria-label]="row.label"
+                    aria-valuemin="0"
+                    aria-valuemax="100"
+                    [attr.aria-valuenow]="row.dimension.score"
+                    [attr.aria-valuetext]="row.dimension.label + ', ' + row.dimension.score + ' of 100'"
+                  ><span class="tl-fit__fill" [style.width.%]="row.dimension.score"></span></span>
+                  <span class="tl-fit__status">
+                    <app-icon [name]="row.status === 'aligned' ? 'check-circle' : row.status === 'partial' ? 'alert-circle' : 'circle-dashed'" [size]="14" [strokeWidth]="2" />{{ row.dimension.label }}
+                  </span>
+                </div>
+                @if (row.dimension.reason) {
+                  <p class="tl-fit__reason">{{ row.dimension.reason }}</p>
+                }
+              </li>
+            }
+          </ul>
+        </div>
+      }
+
+      <div class="tl-sg tl-sg--columns">
+        <section class="tl-sg__col tl-sg__col--strengths" aria-label="Strengths">
+          <h4 class="tl-sg__title">Strengths <span class="tl-sg__count tl-num">{{ f.strengths.length }}</span></h4>
+          @if (f.strengths.length) {
+            <ul class="tl-sg__list">
+              @for (item of f.strengths; track $index) {
+                <li class="tl-sg__item"><app-icon name="check" [size]="16" [strokeWidth]="2" class="tl-sg__icon" /><span class="tl-sg__text">{{ item }}</span></li>
+              }
+            </ul>
+          } @else {
+            <p class="tl-sg__empty">No clear strengths yet. Add your numbers to show what you achieved.</p>
+          }
+        </section>
+        <section class="tl-sg__col tl-sg__col--gaps" [class.tl-sg__col--clear]="!gaps().length" aria-label="Gaps">
+          <h4 class="tl-sg__title">Gaps <span class="tl-sg__count tl-num">{{ gaps().length }}</span></h4>
+          @if (gaps().length) {
+            <ul class="tl-sg__list">
+              @for (item of gaps(); track $index) {
+                <li class="tl-sg__item">
+                  <app-icon name="circle-dashed" [size]="16" [strokeWidth]="2" class="tl-sg__icon" />
+                  <span><span class="tl-sg__text">{{ item.text }}</span>
+                    @if (item.detail) {
+                      <span class="tl-sg__detail">{{ item.detail }}</span>
+                    }
+                  </span>
+                </li>
+              }
+            </ul>
+          } @else {
+            <p class="tl-sg__clear" role="status"><app-icon name="check-circle" [size]="16" [strokeWidth]="2" />No gaps found for the must-haves.</p>
+          }
+        </section>
+      </div>
+
+      @if (locked().length) {
+        <div class="ov__locked">
+          <p class="tab__label">Won’t be added</p>
+          <div class="ov__chips">
+            @for (keyword of locked(); track keyword) {
+              <span class="tl-kw tl-kw--locked tl-kw--sm"><app-icon name="lock" [size]="12" [strokeWidth]="2" class="tl-kw__icon" /><span class="tl-kw__text">{{ keyword }}</span></span>
+            }
+          </div>
+          <p class="tab__muted tab__small">Not in your experience, so we won’t add them. Mention one yourself only if it’s true.</p>
+        </div>
+      }
+    } @else {
+      <div class="tl-empty tl-empty--md">
+        <span class="tl-empty__tile tl-empty__tile--primary" aria-hidden="true"><app-icon name="target" [size]="24" /></span>
+        <h2 id="ov-fit" class="tl-empty__title">No fit check yet</h2>
+        <p class="tl-empty__desc">See your strengths and gaps for this job before you spend a credit. Free.</p>
+        <div class="tl-empty__actions">
+          <button appButton variant="primary" type="button" [loading]="checking()" [disabled]="!canTailor()" (click)="checkFit()">Check my fit</button>
+        </div>
+        @if (!canTailor()) {
+          <p class="tl-empty__foot">Add the job description first.</p>
+        }
+      </div>
+    }
+  </section>
+
+  <aside class="tl-card tab__card tab__side" id="job-details" aria-labelledby="ov-job">
+    <h2 id="ov-job" class="tab__h2">The job</h2>
+    <div class="tl-field">
+      <label class="tl-field__label" for="ov-position">Position</label>
+      <div class="tl-input tl-input--sm"><input class="tl-input__control" id="ov-position" maxlength="200" [ngModel]="position()" (ngModelChange)="position.set($event)" /></div>
+    </div>
+    <div class="tl-field">
+      <label class="tl-field__label" for="ov-company">Company</label>
+      <div class="tl-input tl-input--sm"><input class="tl-input__control" id="ov-company" maxlength="200" [ngModel]="company()" (ngModelChange)="company.set($event)" /></div>
+    </div>
+    <div class="tl-field">
+      <label class="tl-field__label" for="ov-url">Job link <span class="tl-field__optional">Optional</span></label>
+      <div class="tl-input tl-input--sm"><input class="tl-input__control" id="ov-url" type="url" placeholder="https://" [ngModel]="jobUrl()" (ngModelChange)="jobUrl.set($event)" /></div>
+    </div>
+    <div class="tl-field">
+      <div class="tl-field__labelrow">
+        <label class="tl-field__label" for="ov-desc">Description</label>
+        @if (!editingDescription()) {
+          <button appButton variant="ghost" size="sm" type="button" (click)="editingDescription.set(true)"><app-icon name="pencil" [size]="14" />Edit</button>
+        }
+      </div>
+      @if (editingDescription()) {
+        <div class="tl-textarea tl-textarea--sm"><textarea class="tl-textarea__control" id="ov-desc" rows="8" [maxlength]="maxLength" [ngModel]="description()" (ngModelChange)="description.set($event)"></textarea></div>
+      } @else {
+        <p id="ov-desc" class="ov__desc">{{ description() || 'No description yet. Add it to check your fit and tailor.' }}</p>
+      }
+    </div>
+    @if (dirty()) {
+      <div class="ov__save">
+        <button appButton variant="ghost" size="sm" type="button" (click)="reset()">Cancel</button>
+        <button appButton size="sm" type="button" [loading]="saving()" (click)="save()">Save details</button>
+      </div>
+    }
+
+    <div class="ov__tailor">
+      <p class="tab__label" id="ov-template">Template</p>
+      @if (store.templates().length) {
+        <div class="tl-seg tl-seg--sm tl-seg--block" role="radiogroup" aria-labelledby="ov-template">
+          @for (template of store.templates(); track template.id) {
+            <button
+              type="button"
+              role="radio"
+              class="tl-seg__item"
+              [class.tl-seg__item--on]="store.templateId() === template.id"
+              [attr.aria-checked]="store.templateId() === template.id"
+              (click)="store.templateId.set(template.id)"
+            >{{ template.name }}</button>
+          }
+        </div>
+      }
+      @if (store.isTailoring()) {
+        <button appButton variant="secondary" block type="button" (click)="store.tab.set('resume')"><app-spinner [size]="14" label="Tailoring" />View progress</button>
+      } @else {
+        <button
+          appButton
+          [variant]="store.generationId() ? 'secondary' : 'primary'"
+          block
+          type="button"
+          [loading]="store.starting()"
+          [disabled]="!canTailor() || dirty()"
+          (click)="store.tailor()"
+        ><app-icon name="wand" [size]="16" />{{ store.generationId() ? 'Tailor again' : 'Tailor resume' }}</button>
+        <p class="tab__muted tab__small">{{ dirty() ? 'Save your changes first.' : creditLine() + ' · about 1 minute' }}</p>
+      }
+      <app-trust-badge size="sm" />
+    </div>
+  </aside>
+</div>

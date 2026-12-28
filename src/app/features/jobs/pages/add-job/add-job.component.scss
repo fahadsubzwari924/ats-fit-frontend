@@ -1,0 +1,26 @@
+:host { display: block; }
+.aj { box-sizing: border-box; width: 100%; max-width: 1080px; margin: 0 auto; padding: var(--space-6) var(--space-8) var(--space-8); display: flex; flex-direction: column; gap: var(--space-4); }
+.aj__back { display: inline-flex; align-items: center; gap: 6px; align-self: flex-start; font-size: 13px; color: var(--text-muted); text-decoration: none; &:hover { color: var(--text); } }
+.aj__intro { display: flex; flex-direction: column; gap: var(--space-1); }
+.aj__title { margin: 0; font-family: var(--font-serif); font-size: 28px; line-height: 36px; font-weight: 500; }
+.aj__muted { margin: 0; color: var(--text-muted); }
+.aj__small { font-size: 12px; line-height: 18px; }
+.aj__hint { display: inline-flex; align-items: center; gap: 6px; }
+.aj__h2 { margin: 0; font-size: 16px; line-height: 24px; font-weight: 600; }
+.aj__grid { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: var(--space-6); align-items: start; }
+.aj__form { padding: var(--space-6); display: flex; flex-direction: column; gap: var(--space-4); textarea, input { width: 100%; box-sizing: border-box; } }
+.aj__two { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-3); }
+.aj__ok { margin: 0; display: inline-flex; align-items: center; gap: 6px; font-size: 12px; line-height: 18px; color: var(--success-text, var(--success)); }
+.aj__submit { display: flex; align-items: center; gap: var(--space-4); flex-wrap: wrap; padding-top: var(--space-4); border-top: 1px solid var(--border); }
+.aj__submitnote { display: flex; flex-direction: column; gap: 2px; }
+.aj__next { padding: var(--space-5); display: flex; flex-direction: column; gap: var(--space-4); align-items: flex-start; }
+.aj__steps {
+  margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: var(--space-4);
+  li { display: flex; gap: var(--space-3); align-items: flex-start; > span:last-child { display: flex; flex-direction: column; } }
+}
+.aj__num { flex: none; width: 24px; height: 24px; border-radius: 999px; display: grid; place-items: center; background: var(--tint); color: var(--on-tint); font-size: 12px; font-weight: 600; }
+@media (max-width: 860px) {
+  .aj { padding: var(--space-4); }
+  .aj__grid { grid-template-columns: 1fr; }
+  .aj__two { grid-template-columns: 1fr; }
+}

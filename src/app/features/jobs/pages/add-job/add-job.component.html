@@ -1,0 +1,81 @@
+<div class="aj">
+  <a class="aj__back" [routerLink]="jobsRoute"><app-icon name="arrow-left" [size]="14" />Jobs</a>
+  <div class="aj__intro">
+    <h1 class="aj__title">Add the job</h1>
+    <p class="aj__muted">Paste the job description. We’ll check your fit before anything is spent.</p>
+  </div>
+
+  <div class="aj__grid">
+    <form class="tl-card aj__form" (ngSubmit)="submit()" novalidate>
+      <div class="tl-field">
+        <div class="tl-field__labelrow">
+          <label class="tl-field__label" for="aj-desc">Job description</label>
+          <span class="tl-field__count tl-num" aria-hidden="true">{{ length() }}/20,000</span>
+        </div>
+        <div class="tl-textarea tl-textarea--md" [class.tl-textarea--invalid]="submitted() && !enough()"><textarea class="tl-textarea__control"
+          id="aj-desc"
+          rows="8"
+          name="description"
+          [maxlength]="maxLength"
+          [ngModel]="description()"
+          (ngModelChange)="description.set($event)"
+          aria-describedby="aj-desc-hint"
+          [attr.aria-invalid]="submitted() && !enough() ? true : null"
+          data-autofocus
+        ></textarea></div>
+        @if (submitted() && !enough()) {
+          <p class="tl-field__error" role="alert">Paste the full job post. It needs at least 20 characters.</p>
+        } @else if (enough()) {
+          <p id="aj-desc-hint" class="aj__ok"><app-icon name="check-circle" [size]="14" />Description added · {{ words() }} words, enough to check your fit</p>
+        } @else {
+          <p id="aj-desc-hint" class="tl-field__hint">Paste the full post, including requirements. At least 20 characters.</p>
+        }
+      </div>
+
+      <div class="aj__two">
+        <div class="tl-field">
+          <label class="tl-field__label" for="aj-position">Position <span class="tl-field__optional">Optional</span></label>
+          <div class="tl-input tl-input--md"><input class="tl-input__control" id="aj-position" name="position" maxlength="200" [ngModel]="position()" (ngModelChange)="position.set($event)" /></div>
+        </div>
+        <div class="tl-field">
+          <label class="tl-field__label" for="aj-company">Company <span class="tl-field__optional">Optional</span></label>
+          <div class="tl-input tl-input--md"><input class="tl-input__control" id="aj-company" name="company" maxlength="200" [ngModel]="company()" (ngModelChange)="company.set($event)" /></div>
+        </div>
+      </div>
+      <p class="aj__muted aj__small aj__hint">
+        <app-icon name="sparkles" [size]="14" />Leave them blank and we’ll pick them from the description. You can check them next.
+      </p>
+
+      <div class="tl-field">
+        <label class="tl-field__label" for="aj-url">Job link <span class="tl-field__optional">Optional</span></label>
+        <div class="tl-input tl-input--sm"><input class="tl-input__control" id="aj-url" type="url" name="url" placeholder="https://" [ngModel]="jobUrl()" (ngModelChange)="jobUrl.set($event)" /></div>
+        <p class="tl-field__hint">Saved with the job, we don’t read it.</p>
+      </div>
+
+      @if (error()) {
+        <p class="tl-field__error" role="alert">{{ error() }}</p>
+      }
+
+      <div class="aj__submit">
+        <button appButton variant="primary" size="lg" type="submit" [loading]="saving()"><app-icon name="target" [size]="16" />Check my fit</button>
+        <div class="aj__submitnote">
+          <span class="aj__small aj__hint">
+            {{ fitLine() }}
+            <app-context-help term="Fit">How well your experience fits this job before any tailoring, from 0 to 100. It uses a fit check, never a resume credit.</app-context-help>
+          </span>
+          <span class="aj__small aj__muted">Saves the job and opens its page. About 10 seconds.</span>
+        </div>
+      </div>
+    </form>
+
+    <aside class="tl-card aj__next" aria-labelledby="aj-next">
+      <h2 id="aj-next" class="aj__h2">What happens next</h2>
+      <ol class="aj__steps">
+        <li><span class="aj__num">1</span><span><strong>We check your fit</strong><span class="aj__muted aj__small">Strengths, gaps and a score from 0 to 100. Free.</span></span></li>
+        <li><span class="aj__num">2</span><span><strong>The job gets its own page</strong><span class="aj__muted aj__small">Overview, Resume, Cover letter, Application and Notes in one place.</span></span></li>
+        <li><span class="aj__num">3</span><span><strong>You decide to tailor</strong><span class="aj__muted aj__small">Uses 1 resume credit. You see every change before you download.</span></span></li>
+      </ol>
+      <app-trust-badge size="sm" />
+    </aside>
+  </div>
+</div>

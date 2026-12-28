@@ -1,0 +1,191 @@
+@let r = store.record();
+<div class="tab--split">
+  <div class="tab">
+    @if (next(); as n) {
+      <section class="tl-nextstep" aria-labelledby="ap-next">
+        <span class="tl-nextstep__icon" aria-hidden="true"><app-icon [name]="n.view.icon" [size]="20" /></span>
+        <div class="tl-nextstep__body">
+          <p class="tl-nextstep__eyebrow">Next step</p>
+          <h2 id="ap-next" class="tl-nextstep__title">{{ n.title }}</h2>
+          <p class="tl-nextstep__why">{{ n.why }}</p>
+          <div class="tl-nextstep__actions">
+            @switch (n.kind) {
+              @case ('apply') {
+                <app-mark-applied variant="primary" align="start" [jobLine]="(store.summary()?.jobPosition ?? '') + ' · ' + (store.summary()?.companyName ?? '')" (applied)="markApplied($event)" />
+              }
+              @case ('tailor') {
+                <button appButton variant="primary" size="sm" type="button" (click)="store.tab.set('overview')">Go to Overview</button>
+              }
+              @case ('view_progress') {
+                <button appButton size="sm" type="button" (click)="store.tab.set('resume')">View progress</button>
+              }
+              @default {
+                <button appButton size="sm" type="button" (click)="addingUpdate.set(true)"><app-icon name="plus" [size]="14" />Add an update</button>
+              }
+            }
+            @if (n.view.when) {
+              <span class="tl-nextstep__meta">{{ n.view.when }}</span>
+            }
+          </div>
+        </div>
+      </section>
+    }
+
+    <section class="tl-card tab__card" aria-labelledby="ap-timeline">
+      <div class="tab__row">
+        <h2 id="ap-timeline" class="tab__h2">What happened</h2>
+        @if (!addingUpdate()) {
+          <button appButton variant="ghost" size="sm" type="button" (click)="addingUpdate.set(true)"><app-icon name="plus" [size]="14" />Add an update</button>
+        }
+      </div>
+      @if (addingUpdate()) {
+        <form class="ap__form" (ngSubmit)="addUpdate()">
+          <div class="ap__two">
+            <div class="tl-field">
+              <label class="tl-field__label" for="ap-title">What happened?</label>
+              <div class="tl-input tl-input--sm"><input class="tl-input__control" id="ap-title" name="title" maxlength="200" placeholder="e.g. Recruiter call" [ngModel]="updateTitle()" (ngModelChange)="updateTitle.set($event)" data-autofocus /></div>
+            </div>
+            <div class="tl-field">
+              <label class="tl-field__label" for="ap-date">When</label>
+              <div class="tl-input tl-input--sm"><input class="tl-input__control" id="ap-date" type="date" name="date" [max]="today" [ngModel]="updateDate()" (ngModelChange)="updateDate.set($event)" /></div>
+            </div>
+          </div>
+          <div class="tl-field">
+            <label class="tl-field__label" for="ap-note">Note <span class="tl-field__optional">Optional</span></label>
+            <div class="tl-textarea tl-textarea--sm"><textarea class="tl-textarea__control" id="ap-note" rows="2" name="note" maxlength="2000" [ngModel]="updateNote()" (ngModelChange)="updateNote.set($event)"></textarea></div>
+          </div>
+          <div class="ap__bar">
+            <button appButton variant="ghost" size="sm" type="button" (click)="addingUpdate.set(false)">Cancel</button>
+            <button appButton variant="primary" size="sm" type="submit" [loading]="savingUpdate()" [disabled]="!updateTitle().trim()">Add update</button>
+          </div>
+        </form>
+      }
+      @if (events() === null) {
+        <div class="tab__center"><app-spinner [size]="20" label="Loading what happened" /></div>
+      } @else if (!events()!.length) {
+        <p class="tab__muted">Nothing yet.</p>
+      } @else {
+        <ol class="tl-timeline" aria-label="What happened">
+          @for (event of events()!; track event.id) {
+            @let look_ = look(event);
+            <li [class]="'tl-timeline__item tl-timeline__item--' + look_.tone">
+              <span class="tl-timeline__marker" aria-hidden="true"><app-icon [name]="look_.icon" [size]="14" [strokeWidth]="2" /></span>
+              <div class="tl-timeline__body">
+                <div class="tl-timeline__text">{{ event.title }}</div>
+                @if (event.detail) {
+                  <div class="tl-timeline__desc">{{ event.detail }}</div>
+                }
+                <time class="tl-timeline__time tl-num" [attr.datetime]="event.occurredAt">{{ when(event.occurredAt) }}</time>
+              </div>
+            </li>
+          }
+        </ol>
+      }
+    </section>
+  </div>
+
+  <aside class="tab">
+    <section class="tl-card tab__card tab__side" aria-labelledby="ap-sent">
+      <h2 id="ap-sent" class="tab__h2">What you sent</h2>
+      @let gen = store.summary()?.latestGeneration;
+      <ul class="ap__sent">
+        <li>
+          <app-icon [name]="gen ? 'check-circle' : 'circle-dashed'" [size]="16" [class]="gen ? 'tl-jtone--success' : 'tl-jtone--muted'" />
+          <span>Tailored resume<span class="tab__muted tab__small">{{ gen ? 'Made ' + date(gen.createdAt) + (gen.pdfDownloadedAt ? ' · downloaded' : '') : 'Not yet' }}</span></span>
+          @if (gen) {
+            <button appButton variant="ghost" size="sm" type="button" (click)="store.downloadResume()" aria-label="Download tailored resume"><app-icon name="download" [size]="14" /></button>
+          }
+        </li>
+        <li>
+          <app-icon [name]="gen?.hasCoverLetter ? 'check-circle' : 'circle-dashed'" [size]="16" [class]="gen?.hasCoverLetter ? 'tl-jtone--success' : 'tl-jtone--muted'" />
+          <span>Cover letter<span class="tab__muted tab__small">{{ gen?.hasCoverLetter ? 'Written' + (gen?.coverLetterDownloadedAt ? ' · downloaded' : '') : 'Not yet' }}</span></span>
+        </li>
+        <li>
+          <app-icon [name]="r?.appliedAt ? 'check-circle' : 'circle-dashed'" [size]="16" [class]="r?.appliedAt ? 'tl-jtone--success' : 'tl-jtone--muted'" />
+          <span>Applied<span class="tab__muted tab__small">{{ r?.appliedAt ? date(r!.appliedAt) : 'Not yet' }}{{ r?.followUpDate ? ' · follow up ' + date(r!.followUpDate) : '' }}</span></span>
+        </li>
+      </ul>
+    </section>
+
+    <section class="tl-card tab__card tab__side" aria-labelledby="ap-people">
+      <div class="tab__row">
+        <h2 id="ap-people" class="tab__h2">People</h2>
+        @if (!addingPerson()) {
+          <button appButton variant="ghost" size="sm" type="button" (click)="addingPerson.set(true)"><app-icon name="plus" [size]="14" />Add</button>
+        }
+      </div>
+      @if (contacts().length) {
+        <ul class="ap__people">
+          @for (contact of contacts(); track $index) {
+            <li>
+              <span class="ap__person">
+                <strong>{{ contact.name }}</strong>
+                <span class="tab__muted tab__small">{{ roleLabel(contact.role) }}{{ contact.email ? ' · ' + contact.email : '' }}</span>
+              </span>
+              <button type="button" class="tl-iconbtn tl-iconbtn--sm" [attr.aria-label]="'Remove ' + contact.name" [disabled]="savingPeople()" (click)="removePerson($index)">
+                <app-icon name="x" [size]="14" />
+              </button>
+            </li>
+          }
+        </ul>
+      } @else if (!addingPerson()) {
+        <p class="tab__muted tab__small">Recruiters, hiring managers and interviewers you talk to.</p>
+      }
+      @if (addingPerson()) {
+        <form class="ap__form" (ngSubmit)="addPerson()">
+          <div class="tl-field">
+            <label class="tl-field__label" for="ap-pname">Name</label>
+            <div class="tl-input tl-input--sm"><input class="tl-input__control" id="ap-pname" name="pname" maxlength="200" [ngModel]="person().name" (ngModelChange)="setPerson('name', $event)" data-autofocus /></div>
+          </div>
+          <div class="tl-field">
+            <label class="tl-field__label" for="ap-prole">Role</label>
+            <div class="tl-select tl-input--sm"><select class="tl-select__control" id="ap-prole" name="prole" [ngModel]="person().role" (ngModelChange)="setPerson('role', $event)">
+              @for (role of roles; track role.id) {
+                <option [value]="role.id">{{ role.label }}</option>
+              }
+            </select><app-icon name="chevrons-up-down" [size]="16" class="tl-select__icon" /></div>
+          </div>
+          <div class="tl-field">
+            <label class="tl-field__label" for="ap-pemail">Email <span class="tl-field__optional">Optional</span></label>
+            <div class="tl-input tl-input--sm"><input class="tl-input__control" id="ap-pemail" type="email" name="pemail" [ngModel]="person().email ?? ''" (ngModelChange)="setPerson('email', $event)" /></div>
+          </div>
+          <div class="ap__bar">
+            <button appButton variant="ghost" size="sm" type="button" (click)="addingPerson.set(false)">Cancel</button>
+            <button appButton variant="primary" size="sm" type="submit" [loading]="savingPeople()" [disabled]="!person().name.trim()">Add person</button>
+          </div>
+        </form>
+      }
+    </section>
+
+    <section class="tl-card tab__card tab__side" aria-labelledby="ap-more">
+      <h2 id="ap-more" class="tab__h2">More details</h2>
+      <div class="tl-field">
+        <label class="tl-field__label" for="ap-priority">Priority</label>
+        <div class="tl-select tl-input--sm"><select class="tl-select__control" id="ap-priority" [ngModel]="priority()" (ngModelChange)="priority.set($event)">
+          @for (p of priorities; track p.id) {
+            <option [value]="p.id">{{ p.label }}</option>
+          }
+        </select><app-icon name="chevrons-up-down" [size]="16" class="tl-select__icon" /></div>
+      </div>
+      <div class="tl-field">
+        <label class="tl-field__label" for="ap-source">Where you found it</label>
+        <div class="tl-select tl-input--sm"><select class="tl-select__control" id="ap-source" [ngModel]="source()" (ngModelChange)="source.set($event)">
+          @for (s of sources; track s.id) {
+            <option [value]="s.id">{{ s.label }}</option>
+          }
+        </select><app-icon name="chevrons-up-down" [size]="16" class="tl-select__icon" /></div>
+      </div>
+      <fieldset class="ap__salary">
+        <legend class="tl-field__label">Salary <span class="tl-field__optional">Optional</span></legend>
+        <div class="tl-input tl-input--sm"><input class="tl-input__control" type="number" min="0" aria-label="Lowest salary" placeholder="From" [ngModel]="salaryMin()" (ngModelChange)="salaryMin.set($event === '' || $event === null ? null : +$event)" /></div>
+        <div class="tl-input tl-input--sm"><input class="tl-input__control" type="number" min="0" aria-label="Highest salary" placeholder="To" [ngModel]="salaryMax()" (ngModelChange)="salaryMax.set($event === '' || $event === null ? null : +$event)" /></div>
+        <div class="tl-input tl-input--sm"><input class="tl-input__control ap__cur" maxlength="3" aria-label="Currency" placeholder="USD" [ngModel]="currency()" (ngModelChange)="currency.set($event)" /></div>
+      </fieldset>
+      @if (detailsDirty()) {
+        <div class="ap__bar">
+          <button appButton variant="primary" size="sm" type="button" [loading]="savingDetails()" (click)="saveDetails()">Save details</button>
+        </div>
+      }
+    </section>
+  </aside>
+</div>
