@@ -3,7 +3,7 @@ import { IconComponent } from '@shared/design-system';
 import { ActiveResume, isReadResume, ResumePaperBullet, ResumePaperEducation } from '../../models/resume-paper.model';
 
 /** What the paper is showing, which decides the marks on each line. */
-export type ResumePaperMode = 'empty' | 'reading' | 'found' | 'numbers' | 'ready';
+export type ResumePaperMode = 'empty' | 'reading' | 'found' | 'numbers' | 'ready' | 'base';
 
 /**
  * The user's resume as a printed page, centre stage through onboarding.
@@ -11,6 +11,8 @@ export type ResumePaperMode = 'empty' | 'reading' | 'found' | 'numbers' | 'ready
  * - found: lines that could use a number get a numbered pin;
  * - numbers: the lines being asked about are tinted, answers appear inline;
  * - ready: answered lines show the rewrite (or the answer while it runs).
+ * - base (My resume): answered lines are tinted, lines that could still use a
+ *   number get a dashed underline, and the summary shows.
  */
 @Component({
   selector: 'app-resume-paper',
@@ -75,6 +77,12 @@ export class ResumePaperComponent {
   }
 
   protected isImproved(bullet: ResumePaperBullet): boolean {
-    return this.mode() === 'ready' && bullet.answered && !!(bullet.enrichedText || bullet.answerText);
+    const mode = this.mode();
+    return (mode === 'ready' || mode === 'base') && bullet.answered && !!(bullet.enrichedText || bullet.answerText);
+  }
+
+  /** base mode: a line we ask about that has no answer yet. */
+  protected isWeak(bullet: ResumePaperBullet): boolean {
+    return this.mode() === 'base' && !!bullet.questionId && !bullet.answered;
   }
 }

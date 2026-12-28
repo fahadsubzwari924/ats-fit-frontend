@@ -95,3 +95,9 @@
 @media (max-width: 640px) {
   .page { min-height: 0; padding: var(--space-6) var(--space-5) var(--space-6) var(--space-10); }
 }
+
+.weak {
+  text-decoration: underline dashed var(--primary);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}

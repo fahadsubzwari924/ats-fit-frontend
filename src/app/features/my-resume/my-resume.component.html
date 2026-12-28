@@ -1,0 +1,181 @@
+@let s = status();
+<div class="mr">
+  @if (store.loadError(); as message) {
+    <div class="tl-card mr__error" role="alert">
+      <h1 class="mr__title">We couldn’t load your resume</h1>
+      <p class="muted">{{ message }}</p>
+      <button appButton variant="secondary" type="button" (click)="store.load()">Try again</button>
+    </div>
+  } @else if (!store.resume()) {
+    <div class="mr__loading" aria-busy="true" aria-label="Loading your resume">
+      <span class="mr__sk mr__sk--title"></span>
+      <span class="mr__sk"></span>
+      <span class="mr__sk mr__sk--page"></span>
+    </div>
+  } @else {
+    <header class="mr__header">
+      <div class="mr__lead">
+        <p class="mr__meta">
+          <span class="tl-statusdot" [class]="'tl-statusdot tl-statusdot--' + s.tone" [class.tl-statusdot--pulse]="s.pulse">
+            <span class="tl-statusdot__dot" aria-hidden="true"></span>{{ s.label }}
+          </span>
+          @if (fileLine()) {
+            <span class="muted small mr__file">{{ fileLine() }}</span>
+          }
+        </p>
+        <h1 class="mr__title">
+          Your base resume
+          <app-context-help term="Your base resume" size="md">
+            Every tailoring starts from this resume. We never change it: each job gets its own tailored copy, made from this one.
+          </app-context-help>
+        </h1>
+      </div>
+      <div class="mr__actions">
+        <button
+          appButton
+          variant="ghost"
+          type="button"
+          [disabled]="store.replacing() || store.isReading()"
+          (click)="startReplace()"
+        >
+          <app-icon name="refresh-cw" [size]="16" /> Replace resume
+        </button>
+        <span class="mr__help">
+          <app-context-help term="Replace resume" align="end">
+            Upload a new PDF in place of this one. Your current resume moves to Past resumes, and you can restore it for 7 days.
+          </app-context-help>
+        </span>
+        <button
+          appButton
+          variant="secondary"
+          type="button"
+          [loading]="store.downloading() === 'active'"
+          (click)="store.downloadActive()"
+        >
+          <app-icon name="download" [size]="16" /> Download original
+        </button>
+      </div>
+    </header>
+
+    <div class="mr__tabbar">
+      <div role="tablist" aria-label="My resume sections" class="tl-tabs tl-tabs--underline tl-tabs--md">
+        @for (t of tabs(); track t.id; let i = $index) {
+          <button
+            type="button"
+            role="tab"
+            class="tl-tab"
+            [class.tl-tab--selected]="tab() === t.id"
+            [id]="'mr-tab-' + t.id"
+            aria-controls="mr-panel"
+            [attr.aria-selected]="tab() === t.id"
+            [tabindex]="tab() === t.id ? 0 : -1"
+            (click)="selectTab(t.id)"
+            (keydown)="onTabKey($event, i)"
+          >
+            <app-icon [name]="t.icon" [size]="16" />
+            {{ t.label }}
+            @if (t.count) {
+              <span class="tl-tab__count tl-num" aria-hidden="true">{{ t.count }}</span>
+              <span class="tl-sr-only">{{ t.srCount }}</span>
+            }
+          </button>
+        }
+      </div>
+      @if (tab() === 'resume' && paper() && counts().total) {
+        <div class="mr__legend small">
+          <span class="mr__key"><span class="mr__swatch" aria-hidden="true"></span>Your numbers · {{ counts().answered }}</span>
+          @if (weakCount()) {
+            <span class="mr__key">
+              <span class="mr__dash" aria-hidden="true">Aa</span>Could be stronger · {{ weakCount() }}
+              <app-context-help term="Lines that could be stronger" align="end">
+                Lines that say what you did, but not what changed. We ask one short question for each. Skip any and come back later.
+              </app-context-help>
+            </span>
+          }
+        </div>
+      }
+    </div>
+
+    <div role="tabpanel" id="mr-panel" [attr.aria-labelledby]="'mr-tab-' + tab()" tabindex="0" class="mr__panel">
+      @switch (tab()) {
+        @case ('numbers') {
+          <app-numbers-tab />
+        }
+        @case ('past') {
+          <app-past-resumes-tab />
+        }
+        @default {
+          <div class="mr__grid">
+            <div class="mr__page">
+              @if (aside() === 'replace') {
+                <p class="small muted mr__note"><app-icon name="archive" [size]="14" /> This one moves to Past resumes when you replace it</p>
+              }
+              <app-resume-paper [resume]="store.resume()" [mode]="paper() ? 'base' : 'reading'" />
+            </div>
+
+            @switch (aside()) {
+              @case ('replace') {
+                <app-replace-panel (cancelled)="store.replacing.set(false)" />
+              }
+              @case ('reading') {
+                <app-resume-reading-panel />
+              }
+              @default {
+                <div class="mr__aside">
+                  @if (counts().total) {
+                    <section class="tl-card mr__card mr__card--numbers" aria-labelledby="mr-numbers">
+                      <h2 id="mr-numbers" class="mr__h">
+                        Your numbers
+                        <app-context-help term="Your numbers" align="end">
+                          Real results you told us, like "4 minutes to 20 seconds". They go into every tailored resume, word for
+                          word. We never invent numbers or tools.
+                        </app-context-help>
+                      </h2>
+                      <div class="tl-progress tl-progress--sm" [class.tl-progress--success]="!counts().open">
+                        <div class="tl-progress__header">
+                          <span class="tl-progress__label">{{ counts().answered }} of {{ counts().total }} answered</span>
+                        </div>
+                        <div class="tl-progress__track">
+                          <div class="tl-progress__bar" [style.width.%]="(counts().answered / counts().total) * 100"></div>
+                        </div>
+                      </div>
+                      @if (counts().open) {
+                        <p class="muted small">
+                          Hiring managers look for results. A real number in a line makes every resume you tailor from here stronger.
+                        </p>
+                        <p class="mr__todo">
+                          <strong>{{ counts().open }} {{ counts().open === 1 ? 'line could' : 'lines could' }} be stronger</strong>
+                          <span class="muted small">About {{ counts().open < 4 ? 2 : 3 }} minutes</span>
+                        </p>
+                        <button appButton variant="primary" block type="button" (click)="selectTab('numbers')">Add numbers</button>
+                      } @else {
+                        <p class="muted small">Every line has a real result. Each resume you tailor uses them, word for word.</p>
+                      }
+                      <p class="mr__trust small"><app-icon name="shield-check" [size]="14" /> We never invent numbers or tools</p>
+                    </section>
+                  }
+
+                  <section class="tl-card mr__card" aria-labelledby="mr-read">
+                    <h2 id="mr-read" class="mr__h">What we read</h2>
+                    <dl class="tl-dl tl-dl--horizontal tl-dl--divided mr__dl">
+                      @for (row of readSummary(); track row.term) {
+                        <div class="tl-dl__row">
+                          <dt class="tl-dl__term">{{ row.term }}</dt>
+                          <dd class="tl-dl__desc">{{ row.description }}</dd>
+                        </div>
+                      }
+                    </dl>
+                    <p class="small muted">
+                      Something we read wrong?
+                      <button type="button" class="mr__link" (click)="startReplace()">Replace your PDF</button>
+                    </p>
+                  </section>
+                </div>
+              }
+            }
+          </div>
+        }
+      }
+    </div>
+  }
+</div>

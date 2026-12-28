@@ -1,0 +1,148 @@
+<p class="nt__intro tl-paper__muted">Real results make every tailored resume stronger. Saved one by one, so you can stop anytime.</p>
+
+@if (!questions().length) {
+  <div class="tl-card nt__empty">
+    <app-icon name="check-circle" [size]="32" />
+    <h2 class="nt__done-title">No questions for this resume</h2>
+    <p class="muted">Every line already says what changed. Tailoring uses it as it is.</p>
+  </div>
+} @else {
+  <div class="nt">
+    <section class="tl-card nt__list" aria-labelledby="nt-list-title">
+      <div class="nt__list-head">
+        <h2 id="nt-list-title" class="nt__h">Lines that could be stronger</h2>
+        <div class="tl-progress tl-progress--sm" [class.tl-progress--success]="allDone()">
+          <div class="tl-progress__header">
+            <span class="tl-progress__label">{{ counts().answered }} of {{ counts().total }} answered</span>
+          </div>
+          <div
+            class="tl-progress__track"
+            role="progressbar"
+            [attr.aria-valuenow]="counts().answered"
+            aria-valuemin="0"
+            [attr.aria-valuemax]="counts().total"
+            [attr.aria-label]="counts().answered + ' of ' + counts().total + ' answered'"
+          >
+            <div class="tl-progress__bar" [style.width.%]="(counts().answered / counts().total) * 100"></div>
+          </div>
+        </div>
+      </div>
+
+      @for (group of groups(); track group.company) {
+        <div class="nt__group">
+          <p class="nt__group-head">
+            <span>{{ group.company }}</span>
+            <span class="muted tl-num">{{ group.questions.length }}</span>
+          </p>
+          <ul class="nt__items">
+            @for (q of group.questions; track q.id) {
+              <li>
+                <button
+                  type="button"
+                  class="nt__item"
+                  [class.nt__item--on]="selectedId() === q.id"
+                  [attr.aria-current]="selectedId() === q.id ? 'true' : null"
+                  (click)="select(q)"
+                >
+                  <span class="nt__item-icon" [class.nt__item-icon--done]="q.isAnswered">
+                    <app-icon [name]="q.isAnswered ? 'check-circle' : 'target'" [size]="16" />
+                  </span>
+                  <span class="nt__item-text">
+                    <span class="nt__item-line">{{ q.originalBulletPoint }}</span>
+                    <span class="nt__item-sub">
+                      {{ q.isAnswered ? 'Answered' : q.isSkipped ? 'Skipped · come back anytime' : 'Not answered yet' }}
+                    </span>
+                  </span>
+                </button>
+              </li>
+            }
+          </ul>
+        </div>
+      }
+    </section>
+
+    <section class="tl-card nt__ask" aria-live="polite">
+      @if (allDone() && !draft()) {
+        <div class="nt__done">
+          <span class="nt__done-icon"><app-icon name="check-circle" [size]="32" /></span>
+          <h2 class="nt__done-title">Your numbers are in</h2>
+          <p class="muted">
+            All {{ counts().total }} lines now have a real result. Every resume you tailor from here uses them, word for word.
+          </p>
+        </div>
+      } @else if (selected()) {
+        @let q = selected()!;
+        <div class="nt__ask-head">
+          @if (position()) {
+            <span class="tl-badge tl-badge--neutral">{{ position() }}</span>
+          } @else {
+            <span class="tl-badge tl-badge--success">Answered</span>
+          }
+          @if (roleLine(q)) {
+            <span class="muted small">{{ roleLine(q) }}</span>
+          }
+        </div>
+
+        <div class="tl-paper nt__line" data-theme="light">
+          <p class="nt__label">Your line</p>
+          <p><span class="tl-paper__mark">{{ q.originalBulletPoint }}</span></p>
+        </div>
+
+        <h2 class="nt__q" id="nt-question">{{ q.questionText }}</h2>
+
+        <div class="tl-field">
+          <div class="tl-textarea tl-textarea--md">
+            <textarea
+              class="tl-textarea__control"
+              rows="3"
+              maxlength="1000"
+              aria-labelledby="nt-question"
+              aria-describedby="nt-hint"
+              [value]="draft()"
+              [placeholder]="q.exampleAnswer ? 'e.g. ' + q.exampleAnswer : ''"
+              (input)="draft.set($any($event.target).value)"
+              (keydown)="onKey($event)"
+            ></textarea>
+          </div>
+          <p class="tl-field__hint" id="nt-hint">A rough number is fine. Leave out anything you're not sure of.</p>
+        </div>
+
+        <div class="nt__preview" data-theme="light">
+          <p class="nt__label">How it will read</p>
+          <p>
+            {{ stem(q) }},
+            @if (preview()) {
+              <span class="tl-paper__mark">{{ preview() }}</span>
+            } @else {
+              <span class="nt__placeholder">your answer</span>
+            }
+          </p>
+        </div>
+
+        <div class="nt__foot">
+          <p class="small muted nt__trust">
+            We use your words and numbers exactly
+            <app-context-help term="Your numbers">
+              Real results you told us, like "4 minutes to 20 seconds". They go into every tailored resume, word for word. We
+              never invent numbers or tools.
+            </app-context-help>
+          </p>
+          <div class="nt__actions">
+            <button appButton variant="ghost" size="lg" type="button" [disabled]="saving()" (click)="skip()">Skip</button>
+            <button
+              appButton
+              variant="primary"
+              size="lg"
+              type="button"
+              [loading]="saving()"
+              [disabled]="!preview()"
+              (click)="save()"
+            >
+              Save and next <app-icon name="arrow-right" [size]="16" />
+            </button>
+          </div>
+        </div>
+      }
+    </section>
+  </div>
+}

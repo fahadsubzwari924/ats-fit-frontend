@@ -20,6 +20,13 @@
       }
     </header>
 
+    @if (mode() === 'base' && page.summary) {
+      <section>
+        <h2 class="section-label">Summary</h2>
+        <p>{{ page.summary }}</p>
+      </section>
+    }
+
     @if (page.experience.length) {
       <section>
         <h2 class="section-label">Experience</h2>
@@ -38,7 +45,7 @@
                     [class.tl-paper__pin--on]="mode() === 'numbers'"
                     aria-hidden="true"
                   >{{ pin }}</span>
-                } @else if (isImproved(bullet)) {
+                } @else if (isImproved(bullet) && mode() === 'ready') {
                   <span class="tl-paper__pin tl-paper__pin--ok" aria-hidden="true"><app-icon name="check" [size]="12" /></span>
                 }
 
@@ -48,6 +55,8 @@
                   } @else {
                     {{ bullet.text }} <span class="tl-paper__mark">{{ bullet.answerText }}</span>
                   }
+                } @else if (isWeak(bullet)) {
+                  <span class="weak">{{ bullet.text }}</span><span class="tl-sr-only"> (could be stronger)</span>
                 } @else {
                   {{ bullet.text }}
                   @if (mode() === 'numbers' && pin !== null) {

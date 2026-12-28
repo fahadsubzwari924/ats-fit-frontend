@@ -5,6 +5,7 @@ export class AppRoutes {
   static readonly DASHBOARD = '/dashboard';
   static readonly JOBS = '/jobs';
   static readonly NEW_JOB = '/jobs/new';
+  static readonly MY_RESUME = '/resume';
   static readonly ONBOARDING = '/onboarding';
   static readonly BILLING = '/billing';
   static readonly BETA_REDEEM = '/beta/redeem';
