@@ -44,7 +44,7 @@ const RESTORE_ERRORS: Record<string, string> = {
               </div>
               @if (store.counts().open) {
                 <div class="pr__row pr__row--start">
-                  <button appButton variant="primary" size="md" type="button" (click)="store.tab.set('numbers')">Add numbers</button>
+                  <button appButton variant="primary" size="md" type="button" (click)="store.tab.set('numbers')">{{ store.answerLabel() }}</button>
                   <span class="small muted">{{ store.counts().open }} {{ store.counts().open === 1 ? 'line could' : 'lines could' }} be stronger</span>
                 </div>
               }
